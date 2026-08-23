@@ -95,6 +95,9 @@ htmlcov/
 # Private portfolio material
 pdocs/
 
+# Internal pilot notes — not public evidence
+evidence/internal_pilot_note.md
+
 # OS specific
 Thumbs.db
 .DS_Store

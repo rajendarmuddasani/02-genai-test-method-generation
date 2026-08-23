@@ -113,6 +113,18 @@ def generate_java_test_from_intent(request: str) -> dict[str, Any]:
 
 
 @mcp.tool()
+def generate_java_test_nlp(request: str) -> dict[str, Any]:
+    """Multi-agent pipeline: LLM parses free-form NL, generates Java, LLM reviews it.
+
+    Agent 1 (LLMIntentParser) normalises natural language to a structured intent.
+    The deterministic generator produces graph-cited, validated Java source.
+    Agent 2 (ReviewAgent) audits the result against a six-item checklist.
+    Requires OPENAI_API_KEY in the environment.
+    """
+    return WORKFLOW.run_natural_language(request)
+
+
+@mcp.tool()
 def validate_java_source(
     source: str,
     class_name: str,

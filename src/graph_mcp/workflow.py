@@ -327,6 +327,39 @@ class GenerationWorkflow:
         except WorkflowRejection as exc:
             return self._rejection(exc)
 
+    def run_natural_language(self, request: str) -> dict[str, Any]:
+        """Multi-agent pipeline: LLM intent parser → generation → LLM reviewer.
+
+        Agent 1 (LLMIntentParser) normalises free-form NL to a structured intent.
+        The deterministic graph-backed generator produces and validates Java.
+        Agent 2 (ReviewAgent) audits the generated source against a checklist.
+        Requires OPENAI_API_KEY; rejects cleanly when the key is absent.
+        """
+        from .llm_intent_parser import LLMIntentParser  # lazy: openai is optional
+        from .review_agent import ReviewAgent
+
+        try:
+            intent = LLMIntentParser().parse(request)
+            result = self._run_validated_intent(intent)
+            if result.get("status") != "generated":
+                return {**result, "pipeline": "multi_agent_llm", "review": None}
+            review = ReviewAgent().review(
+                result["source"], intent.class_name, intent.package_name
+            )
+            return {
+                **result,
+                "pipeline": "multi_agent_llm",
+                "review": {
+                    "approved": review.approved,
+                    "checklist": review.checklist,
+                    "issues": review.issues,
+                    "reviewer_notes": review.reviewer_notes,
+                    "agent": review.agent,
+                },
+            }
+        except WorkflowRejection as exc:
+            return self._rejection(exc)
+
     def _run_validated_intent(self, intent: GenerationIntent) -> dict[str, Any]:
         try:
             citations = tuple(self.catalog.get(name, intent.version) for name in REQUIRED_SYMBOLS)
