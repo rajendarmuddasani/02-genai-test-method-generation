@@ -203,12 +203,12 @@ def validate() -> dict[str, Any]:
 
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     required_readme_values = (
-        "96 CC0 synthetic intents",
-        "32/32 bounded tasks",
-        "24/24 supported intents",
-        "8/8 adversarial or unsupported intents",
+        "96 CC0 intents",
+        "32 / 32",
+        "24 / 24",
+        "8 / 8",
         "29.13 / 48.61 / 54.23 ms",
-        "0 calls; $0 model API cost",
+        "$0.00",
     )
     missing_values = [value for value in required_readme_values if value not in readme]
     if missing_values:

@@ -35,6 +35,7 @@ async def _exercise_server() -> None:
             assert names == {
                 "generate_java_test",
                 "generate_java_test_from_intent",
+                "generate_java_test_nlp",
                 "get_fixture_metadata",
                 "search_graph",
                 "validate_java_source",
