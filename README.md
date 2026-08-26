@@ -1,6 +1,6 @@
 # graph-mcp-java-gen
 
-[![CI](https://github.com/rajendarmuddasani/GraphDB_GenAI_MCP_Test_Program_Development/actions/workflows/ci.yml/badge.svg)](https://github.com/rajendarmuddasani/GraphDB_GenAI_MCP_Test_Program_Development/actions/workflows/ci.yml)
+[![CI](https://github.com/rajendarmuddasani/02-genai-test-method-generation/actions/workflows/ci.yml/badge.svg)](https://github.com/rajendarmuddasani/02-genai-test-method-generation/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.12-4ea5d9)](pyproject.toml)
 [![Evidence](https://img.shields.io/badge/evidence-validated-18745a)](evidence/claims.json)
 [![License](https://img.shields.io/badge/license-MIT-f3c969)](LICENSE)
@@ -22,7 +22,7 @@ flowchart TD
     classDef mcp      fill:#e07b00,stroke:#9a5700,color:#fff,font-size:13px
     classDef agent    fill:#1a6b8a,stroke:#0d3f52,color:#fff,font-size:13px
     classDef core     fill:#2d6a4f,stroke:#1b4332,color:#fff,font-size:13px
-    classDef graph    fill:#1e3a5f,stroke:#0d1f3c,color:#fff,font-size:13px
+    classDef neo4j    fill:#1e3a5f,stroke:#0d1f3c,color:#fff,font-size:13px
     classDef validate fill:#4a6741,stroke:#2d4026,color:#fff,font-size:13px
     classDef ok       fill:#155724,stroke:#0a3015,color:#fff,font-size:13px
     classDef reject   fill:#721c24,stroke:#3d0a0e,color:#fff,font-size:13px
@@ -35,7 +35,7 @@ flowchart TD
 
     A1["&#129302; LLMIntentParser\nAgent 1 · gpt-4o-mini\nfield extraction"]:::agent
     INT["&#9989; GenerationIntent\nclass · package · module\nconfig · version"]:::core
-    GDB["&#128202; Graph Catalog\nNeo4j 5.26 / JSON fixture\n8 symbols · 12 methods"]:::graph
+    GDB["&#128202; Graph Catalog\nNeo4j 5.26 / JSON fixture\n8 symbols · 12 methods"]:::neo4j
     GEN["&#9881;&#65039; Template Generator\ndeterministic render"]:::core
     VAL["&#128737;&#65039; JavaValidator\nTree-sitter AST\ncontract · grounding\nsource-safety"]:::validate
     A2["&#129302; ReviewAgent\nAgent 2 · gpt-4o-mini\n6-item checklist"]:::agent
@@ -88,6 +88,73 @@ sequenceDiagram
     A2-->>MCP: {approved, checklist, issues}
     MCP-->>User: {status, source, citations, review}
 ```
+
+---
+
+## End-to-End Pipeline
+
+Ingestion builds the graph once; generation runs per request. Every generated class
+may import **only** symbols the graph returned — the grounding gate makes a hallucinated
+import structurally impossible.
+
+```mermaid
+%%{init:{"theme":"base","themeVariables":{"fontSize":"13px"}}}%%
+flowchart TD
+    classDef s fill:#7b2d8b,color:#fff,stroke:#4a1a54
+    classDef i fill:#e07b00,color:#fff,stroke:#9a5700
+    classDef k fill:#1e3a5f,color:#fff,stroke:#0d1f3c
+    classDef mcp fill:#1a6b8a,color:#fff,stroke:#0d3f52
+    classDef ag fill:#2d6a4f,color:#fff,stroke:#1b4332
+    classDef v fill:#4a6741,color:#fff,stroke:#2d4026
+    classDef ok fill:#155724,color:#fff,stroke:#0a3015
+    classDef no fill:#721c24,color:#fff,stroke:#3d0a0e
+
+    subgraph INGEST["INGESTION (build once)"]
+      direction LR
+      SRC["Java + Javadoc<br/>build.xml + JARs + docs"]:::s
+      TS["Tree-sitter AST<br/>extract classes/methods/fields"]:::i
+      REC["symbol records<br/>+ SHA-256"]:::i
+      UP["UPSERT_FIXTURE_QUERY<br/>MERGE Fixture/Symbol/Method"]:::i
+      SRC-->TS-->REC-->UP
+    end
+    KG[("Neo4j / fixture.json<br/>Fixture-CONTAINS->Symbol-DEFINES->Method<br/>version-scoped")]:::k
+    UP-->KG
+
+    subgraph SERVE["GENERATION (per request)"]
+      direction TB
+      NL["request + version v1.0.0"]:::s
+      MCPS["FastMCP server · 6 tools (stdio)"]:::mcp
+      A1["Agent 1 · LLMIntentParser<br/>-> 5 fields"]:::ag
+      GI["GenerationIntent.from_mapping<br/>allowlist-validate"]:::ag
+      LK["get() x 7 REQUIRED_SYMBOLS<br/>(parameterized Cypher)"]:::k
+      RN["render Java template"]:::ag
+      JV["JavaValidator<br/>syntax + contract + grounding + safety"]:::v
+      A2["Agent 2 · ReviewAgent<br/>6-item checklist"]:::ag
+      OK["Accepted .java + citations"]:::ok
+      NO["typed WorkflowRejection"]:::no
+
+      NL-->MCPS-->A1-->GI
+      GI -->|invalid| NO
+      GI -->|valid| LK-->RN-->JV
+      JV -->|gate fails| NO
+      JV -->|all pass| A2
+      A2 -->|issues| NO
+      A2 -->|approved| OK
+    end
+    KG -->|supplies symbols| LK
+    OK -.->|imports subset of cited| KG
+```
+
+### Pipeline reference card
+
+| Group | Count | Members |
+|---|:---:|---|
+| **Intent fields** | **5** | `class_name` · `package_name` · `module_name` · `config_path` · `version` |
+| **MCP tools** | **6** | `get_fixture_metadata` · `search_graph` · `generate_java_test` · `generate_java_test_from_intent` · `generate_java_test_nlp` · `validate_java_source` |
+| **Required symbols** | **7** | `BaseTestMethod` · `ConfigBlock` · `ConfigLoader` · `LevelChangeAction` · `TestCaseBase` · `TestList` · `TestListManager` |
+| **Review checklist** | **6** | `extends_base_class` · `has_javadoc` · `uses_config_loader` · `defines_test_sequences` · `no_hardcoded_strings` · `correct_package` |
+
+**Validation gates (all must pass):** Tree-sitter syntax · framework contract · grounding = `|imports ∩ cited| / |imports| = 1.0` · source-safety (no `Runtime`/`ProcessBuilder`/`System.exit`/`java.io`/`java.net`/`native`).
 
 ---
 
