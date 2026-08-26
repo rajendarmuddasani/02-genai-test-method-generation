@@ -88,8 +88,29 @@ tr:nth-child(even) td{background:#f0f5fb}
 .refcard .card ul{list-style:none;font-size:12px;color:var(--mid);margin-top:4px}
 .refcard .card li::before{content:"›  ";color:var(--teal);font-weight:700}
 @media print{
-  nav{display:none}main{padding:20px;max-width:100%}
-  pre{background:#f5f5f5;color:#000}section{page-break-inside:avoid}
+  nav{display:none !important}
+  body{display:block !important;font-size:11.5px;line-height:1.5}
+  main{padding:0 !important;max-width:100% !important;width:100% !important}
+  section{padding-top:14px !important;page-break-inside:auto}
+  h1{font-size:18px !important;margin-bottom:4px !important}
+  h2{font-size:14px !important;margin:14px 0 6px !important;padding-bottom:3px !important}
+  h3{font-size:12px !important;margin:10px 0 4px !important}
+  h4{font-size:11px !important;margin:8px 0 3px !important}
+  p{margin-bottom:6px !important}
+  pre{padding:7px 10px !important;margin:6px 0 !important;font-size:10px !important;background:#f4f4f4 !important;color:#111 !important;border-radius:4px !important}
+  code{font-size:10px !important;background:#f0f0f0 !important;color:#c00 !important}
+  table{margin:6px 0 !important;font-size:11px !important}
+  th{padding:5px 8px !important}
+  td{padding:4px 8px !important}
+  .mermaid{margin:6px 0 !important;page-break-inside:avoid}
+  .callout{margin:6px 0 !important;padding:6px 10px !important;font-size:11px !important}
+  .refcard{gap:8px !important;margin:8px 0 !important}
+  .refcard .card{padding:8px 10px !important}
+  .refcard .card .num{font-size:22px !important}
+  .steps li{margin-bottom:6px !important}
+  .java-annotated{margin:8px 0 !important}
+  h2,h3{page-break-after:avoid}
+  pre,table,.callout{page-break-inside:avoid}
 }
 </style>
 </head>
@@ -1074,7 +1095,7 @@ graph-mcp-server</pre>
 
 <script>
 mermaid.initialize({startOnLoad:true, theme:'base',
-  themeVariables:{fontSize:'13px',lineColor:'#4a9eca',background:'#fafcff'}});
+  themeVariables:{fontSize:'15px',lineColor:'#4a9eca',background:'#fafcff'}});
 </script>
 
 </body>
