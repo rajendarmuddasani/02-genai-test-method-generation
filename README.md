@@ -1,6 +1,6 @@
 # graph-mcp-java-gen
 
-[![CI](https://github.com/rajendarmuddasani/02-genai-test-method-generation/actions/workflows/ci.yml/badge.svg)](https://github.com/rajendarmuddasani/02-genai-test-method-generation/actions/workflows/ci.yml)
+[![CI](https://github.com/rajendarmuddasani/02-graph-grounded-genai-test-generation/actions/workflows/ci.yml/badge.svg)](https://github.com/rajendarmuddasani/02-graph-grounded-genai-test-generation/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.12-4ea5d9)](pyproject.toml)
 [![Evidence](https://img.shields.io/badge/evidence-validated-18745a)](evidence/claims.json)
 [![License](https://img.shields.io/badge/license-MIT-f3c969)](LICENSE)
