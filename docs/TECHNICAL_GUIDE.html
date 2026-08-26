@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Graph-Grounded MCP Java Test Generation — Technical Reference</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1e3a5f;--teal:#1a6b8a;--teal-lt:#e8f4f8;
+  --coral:#b83c2d;--amber:#856404;--green:#155724;
+  --purple:#5a2d82;--mid:#555;--code-bg:#fff4f4;
+  --border:#d4dde8;--bg:#fafcff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;font-size:14.5px;line-height:1.65;
+     color:#1a1a1a;background:var(--bg);display:flex;min-height:100vh}
+/* sidebar */
+nav{width:240px;min-width:240px;background:var(--navy);color:#c8d8e8;
+    padding:24px 0;position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0}
+nav .logo{padding:0 20px 20px;border-bottom:1px solid #2d4d70;margin-bottom:12px}
+nav .logo h2{font-size:13px;font-weight:700;color:#fff;line-height:1.3}
+nav .logo span{font-size:11px;color:#8aadcc;display:block;margin-top:3px}
+nav ul{list-style:none}
+nav li a{display:block;padding:5px 20px;font-size:12.5px;color:#a8c4dc;
+         text-decoration:none;transition:background .15s,color .15s}
+nav li a:hover{background:#2d4d70;color:#fff}
+nav li.section{padding:12px 20px 3px;font-size:10.5px;font-weight:700;
+               color:#5a7fa0;text-transform:uppercase;letter-spacing:.08em}
+/* main */
+main{flex:1;padding:0 48px 80px;max-width:960px;min-width:0}
+section{padding-top:52px}
+h1{font-size:26px;font-weight:700;color:var(--navy);margin-bottom:6px}
+h2{font-size:19px;font-weight:700;color:var(--navy);margin:36px 0 12px;
+   padding-bottom:6px;border-bottom:2px solid var(--border)}
+h3{font-size:15px;font-weight:600;color:var(--teal);margin:24px 0 8px}
+h4{font-size:13.5px;font-weight:600;color:var(--mid);margin:16px 0 6px}
+p{margin-bottom:10px}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+/* code */
+code{font-family:'JetBrains Mono',monospace;font-size:12.5px;
+     background:var(--code-bg);color:var(--coral);padding:1px 5px;border-radius:3px}
+pre{background:#1a1a2e;color:#c8d8e8;font-family:'JetBrains Mono',monospace;
+    font-size:12px;line-height:1.55;border-radius:7px;padding:16px 20px;
+    overflow-x:auto;margin:12px 0}
+pre .kw{color:#7ec8e3}pre .ty{color:#c8e07e}pre .cm{color:#6a8a6a;font-style:italic}
+pre .st{color:#e8c07e}pre .cy{color:#c07ee8}pre .nu{color:#e8a07e}
+/* tables */
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+th{background:var(--navy);color:#fff;text-align:left;padding:8px 12px;font-weight:600;font-size:12px}
+td{padding:7px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:#f0f5fb}
+/* callouts */
+.callout{border-left:4px solid var(--teal);background:var(--teal-lt);
+         padding:10px 14px;border-radius:0 5px 5px 0;margin:12px 0;font-size:13.5px}
+.callout.warn{border-color:var(--amber);background:#fffbea}
+.callout.tip{border-color:var(--green);background:#eefaf2}
+.warn-text{color:var(--amber);font-weight:600}
+.ok-text{color:var(--green);font-weight:600}
+.bad-text{color:var(--coral);font-weight:600}
+/* badges */
+.badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;
+       font-weight:600;margin:0 2px}
+.badge.blue{background:#dbeeff;color:#1a4a8a}
+.badge.green{background:#d4edda;color:#155724}
+.badge.coral{background:#fce8e6;color:var(--coral)}
+.badge.purple{background:#ede0f5;color:var(--purple)}
+/* mermaid */
+.mermaid{margin:14px 0;text-align:center}
+/* step list */
+.steps{counter-reset:step;list-style:none;margin:10px 0}
+.steps li{counter-increment:step;display:flex;gap:12px;margin-bottom:12px;align-items:flex-start}
+.steps li::before{content:counter(step);min-width:24px;height:24px;background:var(--navy);
+                  color:#fff;border-radius:50%;font-size:11px;font-weight:700;
+                  display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+/* java annotation */
+.java-annotated{border-left:3px solid var(--teal);margin:12px 0;padding-left:12px;background:#f6fbff;border-radius:0 5px 5px 0}
+.java-annotated pre{margin:0}
+.annotation{font-size:12px;color:var(--mid);padding:4px 0 0 2px}
+.annotation span{color:var(--teal);font-weight:600}
+/* ref card */
+.refcard{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+.refcard .card{border:1px solid var(--border);border-radius:7px;padding:12px 14px;background:#fff}
+.refcard .card h4{margin:0 0 6px;color:var(--navy);font-size:13px}
+.refcard .card .num{font-size:28px;font-weight:700;color:var(--teal);line-height:1}
+.refcard .card ul{list-style:none;font-size:12px;color:var(--mid);margin-top:4px}
+.refcard .card li::before{content:"›  ";color:var(--teal);font-weight:700}
+@media print{
+  nav{display:none}main{padding:20px;max-width:100%}
+  pre{background:#f5f5f5;color:#000}section{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <h2>graph-mcp-java-gen</h2>
+    <span>Technical Reference</span>
+  </div>
+  <ul>
+    <li class="section">Overview</li>
+    <li><a href="#goal">Project Goal</a></li>
+    <li><a href="#two-min">2-Minute Summary</a></li>
+    <li><a href="#stack">Technology Stack</a></li>
+    <li class="section">Concepts</li>
+    <li><a href="#formats">Formats &amp; Files</a></li>
+    <li><a href="#java-cpp">Java &amp; C++ Versions</a></li>
+    <li><a href="#ast">AST &amp; Tree-sitter</a></li>
+    <li><a href="#hash">SHA-256 &amp; Hashing</a></li>
+    <li class="section">Knowledge Graph</li>
+    <li><a href="#schema">Schema &amp; Ontology</a></li>
+    <li><a href="#ingestion">8-Phase Ingestion</a></li>
+    <li><a href="#cypher">Cypher &amp; Retrieval</a></li>
+    <li class="section">System</li>
+    <li><a href="#mcp">MCP Tooling</a></li>
+    <li><a href="#generation">Generation Pipeline</a></li>
+    <li><a href="#agents">Multi-Agent Architecture</a></li>
+    <li><a href="#validation">Validation Gates</a></li>
+    <li class="section">Walkthroughs</li>
+    <li><a href="#e2e">End-to-End Example</a></li>
+    <li><a href="#dev-walkthrough">Developer Setup</a></li>
+    <li><a href="#usage">Usage Guide</a></li>
+    <li><a href="#config">Configuration Ref</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<!-- ═══════════════════════════════════════════════════════════ OVERVIEW -->
+<section id="goal">
+<h1>Graph-Grounded MCP Java Test Generation</h1>
+<p>
+  A system that converts a natural-language or structured request into a validated,
+  compilable Java test method for post-silicon ATE test programs.
+  Every generated class imports <em>only</em> symbols that were retrieved from a versioned
+  knowledge graph — hallucinated imports are structurally impossible.
+  Unsafe, malformed, or ungrounded output is rejected with a typed error code rather than
+  silently delivered.
+</p>
+
+<div class="refcard">
+  <div class="card"><div class="num">5</div><h4>Intent Fields</h4>
+    <ul><li>class_name</li><li>package_name</li><li>module_name</li><li>config_path</li><li>version</li></ul>
+  </div>
+  <div class="card"><div class="num">6</div><h4>MCP Tools</h4>
+    <ul><li>get_fixture_metadata</li><li>search_graph</li><li>generate_java_test</li>
+        <li>generate_java_test_from_intent</li><li>generate_java_test_nlp</li><li>validate_java_source</li></ul>
+  </div>
+  <div class="card"><div class="num">7</div><h4>Required Symbols</h4>
+    <ul><li>BaseTestMethod</li><li>ConfigBlock</li><li>ConfigLoader</li><li>LevelChangeAction</li>
+        <li>TestCaseBase</li><li>TestList</li><li>TestListManager</li></ul>
+  </div>
+  <div class="card"><div class="num">6</div><h4>Review Checklist</h4>
+    <ul><li>extends_base_class</li><li>has_javadoc</li><li>uses_config_loader</li>
+        <li>defines_test_sequences</li><li>no_hardcoded_strings</li><li>correct_package</li></ul>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ 2-MIN -->
+<section id="two-min">
+<h2>2-Minute Summary</h2>
+<p>
+  Semiconductor test engineers spend 45–70 minutes per test method: navigating a large Java
+  framework, selecting the right base classes, wiring config loaders, and debugging the first
+  compile. This system replaces that loop with a single structured or free-form request.
+</p>
+<ul class="steps">
+  <li>A <strong>request</strong> (structured fields or natural language) reaches the FastMCP stdio server.</li>
+  <li><strong>Agent 1</strong> (optional LLM) converts free-form text into five validated intent fields.</li>
+  <li>The server queries a <strong>Neo4j knowledge graph</strong> for exactly 7 required versioned symbols.</li>
+  <li>A deterministic <strong>template renderer</strong> produces a Java class whose imports are the graph citations.</li>
+  <li><strong>JavaValidator</strong> checks syntax (Tree-sitter AST), framework contract, grounding, and five forbidden-API patterns.</li>
+  <li><strong>Agent 2</strong> (optional LLM) audits the result against a 6-item review checklist.</li>
+  <li>A validated Java class is returned — or a typed rejection with a machine-readable error code.</li>
+</ul>
+<div class="callout tip">
+  The deterministic path (steps 3–6) works with <strong>zero LLM calls</strong>.
+  The multi-agent path adds Agent 1 and Agent 2 on top when <code>OPENAI_API_KEY</code> is set.
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ STACK -->
+<section id="stack">
+<h2>Technology Stack</h2>
+<table>
+  <tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr>
+  <tr><td>Graph database</td><td>Neo4j 5.26</td><td>Versioned symbol catalog; traversed with parameterized Cypher</td></tr>
+  <tr><td>Offline graph</td><td>JSON fixture (CC0)</td><td>Same symbol catalog without a running database</td></tr>
+  <tr><td>MCP transport</td><td>FastMCP + official MCP SDK (stdio)</td><td>JSON-RPC over stdin/stdout; client manages the process</td></tr>
+  <tr><td>Java parsing</td><td>Tree-sitter (tree-sitter-java)</td><td>100%-coverage AST parser; detects syntax errors without a JVM</td></tr>
+  <tr><td>Java compilation</td><td>Eclipse ECJ 3.21</td><td>Compilation gate against synthetic framework stubs</td></tr>
+  <tr><td>LLM intent parser</td><td>OpenAI gpt-4o-mini (opt-in)</td><td>Normalises free-form NL to 5 structured fields</td></tr>
+  <tr><td>LLM reviewer</td><td>OpenAI gpt-4o-mini (opt-in)</td><td>6-item post-generation checklist</td></tr>
+  <tr><td>Packaging</td><td>pyproject.toml / setuptools</td><td>Package config, entry points, dev deps, ruff/pytest settings</td></tr>
+  <tr><td>Linting</td><td>ruff</td><td>Fast Python linter + formatter (configured in pyproject.toml)</td></tr>
+  <tr><td>Security</td><td>bandit, pip-audit, defusedxml</td><td>Source security scan, dependency CVE check, safe XML parsing</td></tr>
+</table>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ FORMATS -->
+<section id="formats">
+<h2>Formats and File Types</h2>
+
+<h3>XML — eXtensible Markup Language</h3>
+<p>A tag-based data format. <code>build.xml</code> is an <strong>Ant build file</strong> (Ant = an older Java build tool, like a Makefile for Java). It lists project modules and external <strong>JAR</strong> dependencies. In this project it appears only in the <code>examples/sample_project/</code> demo to show ingestion parsing.</p>
+<pre><span class="cm">&lt;!-- build.xml example --&gt;</span>
+<span class="kw">&lt;project&gt;</span>
+  <span class="kw">&lt;target</span> name=<span class="st">"compile"</span><span class="kw">&gt;</span>
+    <span class="kw">&lt;javac</span> srcdir=<span class="st">"src"</span> destdir=<span class="st">"bin"</span> classpath=<span class="st">"lib/toml4j.jar"</span><span class="kw">/&gt;</span>
+  <span class="kw">&lt;/target&gt;</span>
+<span class="kw">&lt;/project&gt;</span></pre>
+
+<h3>TOML — Tom's Obvious, Minimal Language</h3>
+<p>Created by Tom Preston-Werner (GitHub co-founder) in 2013. A simple key-value config format — human-readable, no angle-brackets. Used in two places in this project:</p>
+<ul style="margin:8px 0 8px 20px">
+  <li><code>pyproject.toml</code> — Python package configuration (dependencies, entry points, test/lint settings)</li>
+  <li><code>testtables/*.toml</code> — test-parameter config files that the generated Java methods load at runtime via <code>ConfigLoader.load()</code></li>
+</ul>
+<pre><span class="cm"># testtables/Vref.toml example</span>
+<span class="kw">[vref.ConditionsAndGradeables]</span>
+endCondition = <span class="st">"Nominal"</span>
+testConditions = [<span class="st">"Min"</span>, <span class="st">"Nominal"</span>, <span class="st">"Max"</span>]
+gradeableLists = [<span class="st">"DCTests"</span>, <span class="st">"ACTests"</span>, <span class="st">"ACTests"</span>]</pre>
+
+<h3>JAR — Java ARchive</h3>
+<p>A <code>.zip</code> file of compiled Java <code>.class</code> files — a distributable library. Example: <code>toml4j.jar</code> = the TOML parsing library the framework depends on. The ingestion pipeline detects all JARs from <code>build.xml</code> and stores them as <code>(:ExternalDependency)</code> nodes in the graph.</p>
+
+<h3>CC0 — Creative Commons Zero</h3>
+<p>A public-domain dedication. The creator waives all copyright — anyone can use, modify, or sell the material without attribution. All synthetic graph fixtures, intent benchmark cases, and Java stubs in this repository are CC0 so the project is fully reproducible by anyone.</p>
+
+<h3>SLO — Service Level Objective</h3>
+<p>A target for production reliability (e.g. "p95 latency ≤ 200 ms, uptime ≥ 99.9%"). Latency figures in the evidence (48.61 ms p95) are local single-process benchmarks, explicitly not production SLOs.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ JAVA/C++ -->
+<section id="java-cpp">
+<h2>Java and C++ — Versions and Data Types</h2>
+
+<h3>Java version history (key milestones)</h3>
+<table>
+  <tr><th>Version</th><th>Year</th><th>Why it matters</th></tr>
+  <tr><td><strong>Java 8</strong></td><td>2014</td><td>Lambdas, streams, Optional — still the most-deployed version globally. Many ATE frameworks target Java 8.</td></tr>
+  <tr><td>Java 11 LTS</td><td>2018</td><td>First long-term support release post-8. Removed deprecated APIs. </td></tr>
+  <tr><td>Java 17 LTS</td><td>2021</td><td>Records, sealed classes, pattern matching. Spring Boot 3 requires it.</td></tr>
+  <tr><td><strong>Java 21 LTS</strong></td><td>2023</td><td>Virtual threads (Project Loom), current recommended LTS. This project targets Java 21 for the ECJ compile gate.</td></tr>
+</table>
+<p><strong>LTS</strong> = Long-Term Support — vendor provides security patches for 5+ years. Production systems always pin to an LTS release.</p>
+<p><strong>Compilers</strong>: <code>javac</code> (standard JDK compiler), <code>ECJ</code> (Eclipse compiler — incremental, strict, used here).</p>
+
+<h3>C++ version history (key milestones)</h3>
+<table>
+  <tr><th>Version</th><th>Year</th><th>Why it matters</th></tr>
+  <tr><td>C++98/03</td><td>1998/2003</td><td>Original standard. Verbose, manual memory, no lambdas.</td></tr>
+  <tr><td><strong>C++11</strong></td><td>2011</td><td>The "modern C++" turning point — <code>auto</code>, lambdas, smart pointers (<code>unique_ptr</code>/<code>shared_ptr</code>), move semantics, <code>nullptr</code>. Massive readability and safety improvement.</td></tr>
+  <tr><td>C++14/17</td><td>2014/17</td><td>Refinements: structured bindings, <code>if constexpr</code>, parallel algorithms.</td></tr>
+  <tr><td>C++20</td><td>2020</td><td>Concepts, coroutines, modules, ranges — biggest change since C++11.</td></tr>
+  <tr><td>C++23</td><td>2023</td><td>Latest standard. <code>std::print</code>, <code>std::expected</code>.</td></tr>
+</table>
+<p><strong>Compilers</strong>: <code>GCC</code> (Linux), <code>Clang</code> (cross-platform, used in LLVM), <code>MSVC</code> (Windows).</p>
+
+<h3>Data types</h3>
+<table>
+  <tr><th>Java primitives</th><th>C++ fundamental types</th></tr>
+  <tr><td><code>byte short int long</code> (integer)<br><code>float double</code> (floating point)<br><code>char boolean</code></td>
+      <td><code>bool char short int long long long</code><br><code>float double long double</code><br>plus: pointers, references, <code>size_t</code></td></tr>
+  <tr><td colspan="2">Both have standard library types: Java <code>String List Map</code>; C++ <code>std::string std::vector std::map</code></td></tr>
+</table>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ AST -->
+<section id="ast">
+<h2>AST and Tree-sitter</h2>
+
+<h3>What is an AST?</h3>
+<p>An <strong>Abstract Syntax Tree</strong> is the tree representation of source code that a compiler or parser builds. Each node represents a language construct. Example:</p>
+<pre><span class="cm">// Source code</span>
+<span class="kw">int</span> total = base + offset;
+
+<span class="cm">// AST (simplified)</span>
+local_variable_declaration
+├── type: <span class="ty">int</span>
+├── name: <span class="st">"total"</span>
+└── value: binary_expression(+)
+    ├── identifier: <span class="st">"base"</span>
+    └── identifier: <span class="st">"offset"</span></pre>
+
+<h3>Why Tree-sitter?</h3>
+<p>A regex-based Java parser failed on ~12% of the real framework files (complex syntax, anonymous classes, nested generics). Tree-sitter advantages:</p>
+<table>
+  <tr><th>Property</th><th>Regex parser</th><th>Tree-sitter</th></tr>
+  <tr><td>Parse success on real codebase</td><td>~88%</td><td><strong>100%</strong></td></tr>
+  <tr><td>Handles broken/incomplete syntax</td><td>No</td><td>Yes (error nodes)</td></tr>
+  <tr><td>Detects syntax errors</td><td>No</td><td>Yes (<code>root.has_error</code>)</td></tr>
+  <tr><td>Language</td><td>Ad-hoc</td><td>C library with Python bindings</td></tr>
+</table>
+<p>In this project: <code>tree_sitter_java</code> parses generated Java source. <code>root_node.has_error = True</code> → syntax gate rejects the output before delivery.</p>
+<p>Tree-sitter is also used in: VS Code syntax highlighting, GitHub code navigation, Neovim, codemod tools, linters.</p>
+
+<h3>The @Override annotation</h3>
+<div class="callout">
+  <code>@Override</code> marks a method that <strong>overrides a parent class method</strong>. The compiler verifies a matching method exists in the parent — if not, it's a compile error. This catches typos in method signatures.
+</div>
+<p>In the generated code: <code>VrefContinuityTest</code> is the <strong>child</strong> class. It extends <code>BaseTestMethod</code> (the <strong>parent</strong>). <code>@Override defineTestSequences()</code> means: "I am providing my own implementation of the parent's <code>defineTestSequences()</code>."</p>
+<pre><span class="kw">public class</span> <span class="ty">VrefContinuityTest</span> <span class="kw">extends</span> <span class="ty">BaseTestMethod</span> {  <span class="cm">// child extends parent</span>
+  @Override  <span class="cm">// compiler: verify BaseTestMethod has defineTestSequences()</span>
+  <span class="kw">protected void</span> defineTestSequences(<span class="ty">TestListManager</span> tm) {
+    <span class="cm">// child's own implementation</span>
+  }
+}</pre>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ HASH -->
+<section id="hash">
+<h2>SHA-256, Hashing, and Idempotency</h2>
+
+<h3>SHA — Secure Hash Algorithm</h3>
+<p><strong>SHA</strong> = Secure Hash Algorithm. A cryptographic function that converts any input into a fixed-length fingerprint. The "number" is the output bit-length:</p>
+<table>
+  <tr><th>Algorithm</th><th>Output bits</th><th>Output hex chars</th><th>Common use</th></tr>
+  <tr><td>SHA-1</td><td>160</td><td>40</td><td>Git commit IDs (legacy)</td></tr>
+  <tr><td><strong>SHA-256</strong></td><td><strong>256</strong></td><td><strong>64</strong></td><td>File integrity, TLS, Bitcoin, this project</td></tr>
+  <tr><td>SHA-512</td><td>512</td><td>128</td><td>High-security applications</td></tr>
+</table>
+
+<h3>Same input → same hash; any change → totally different hash</h3>
+<table>
+  <tr><th>Input</th><th>SHA-256 (first 16 chars)</th><th>Result</th></tr>
+  <tr><td><code>"vref"</code> (run 1)</td><td><code>f6e0a1e293...</code></td><td class="ok-text">identical</td></tr>
+  <tr><td><code>"vref"</code> (run 2)</td><td><code>f6e0a1e293...</code></td><td class="ok-text">identical</td></tr>
+  <tr><td><code>"vref2"</code></td><td><code>9c8b3d44f1...</code></td><td class="bad-text">completely different</td></tr>
+</table>
+<p>Even changing one character flips ~half the output bits. This is the <strong>avalanche effect</strong> — intentional for security.</p>
+<p><strong>Like a checksum?</strong> Yes — same idea, cryptographically stronger. A checksum (e.g. CRC32) detects accidental errors; SHA-256 also resists deliberate forgery.</p>
+
+<h3>How SHA-256 is used in this project</h3>
+<ol style="margin:8px 0 8px 20px">
+  <li>When the fixture is loaded, SHA-256 of the entire JSON file is computed.</li>
+  <li>If a fixture with the same <code>fixtureId</code> is already in Neo4j, the stored hash is compared.</li>
+  <li>A mismatch → rejected. Guarantees no silent data drift between ingestion runs.</li>
+</ol>
+
+<h3>Idempotency and MERGE</h3>
+<p>
+  <strong>Idempotent</strong> = running the same operation N times gives the same result as running it once.
+  Neo4j's <code>MERGE</code> clause achieves this: "match if it exists, else create it."
+</p>
+<table>
+  <tr><th>Scenario</th><th>MERGE behaviour</th></tr>
+  <tr><td>New symbol never seen before</td><td>Creates a new <code>(:Symbol)</code> node</td></tr>
+  <tr><td>Same symbol re-ingested</td><td>Updates properties in place — no duplicate</td></tr>
+  <tr><td>Unrelated data already in graph</td><td>Untouched</td></tr>
+</table>
+<p>Running ingestion twice produces the identical graph. This matters for CI/CD pipelines and re-running after framework updates.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ SCHEMA -->
+<section id="schema">
+<h2>Knowledge Graph — Schema and Ontology</h2>
+
+<h3>Schema vs Ontology</h3>
+<p>
+  <strong>Schema</strong> = the types that exist and their properties:
+  <code>(:Symbol)</code> has <code>name, qualifiedName, kind, version</code>.
+  <strong>Ontology</strong> = the meaningful domain relationships:
+  <code>Class HAS Method</code>, <code>Fixture CONTAINS Symbol</code>, <code>Class BELONGS_TO Package</code>.
+  The relationship types (<code>CONTAINS</code>, <code>DEFINES</code>, <code>EXTENDS</code>) form the ontology vocabulary.
+</p>
+
+<h3>Node types and their properties</h3>
+<table>
+  <tr><th>Label</th><th>Key properties</th><th>What it represents</th></tr>
+  <tr><td><code>:Fixture</code></td><td>fixtureId, version, provenance, license, fixtureHash</td><td>Root anchor for one version of the framework</td></tr>
+  <tr><td><code>:Symbol</code></td><td>name, qualifiedName, kind, version</td><td>A class/type (e.g. ConfigLoader v1.0.0)</td></tr>
+  <tr><td><code>:Method</code></td><td>name, qualifiedName, version</td><td>A callable method on a symbol</td></tr>
+  <tr><td><code>:Project</code></td><td>name</td><td>Top-level project node</td></tr>
+  <tr><td><code>:Package</code></td><td>name</td><td>Java package (e.g. synthetic.framework.config)</td></tr>
+  <tr><td><code>:Class</code></td><td>name, qualifiedName, category, gitTag</td><td>Individual Java class with version tag</td></tr>
+  <tr><td><code>:Field</code></td><td>name, type</td><td>Class-level variable</td></tr>
+  <tr><td><code>:Import</code></td><td>qualifiedName</td><td>Import statement from a class</td></tr>
+  <tr><td><code>:ExternalDependency</code></td><td>name</td><td>External JAR the class depends on</td></tr>
+  <tr><td><code>:GitVersion</code></td><td>tag, commit</td><td>Git version (tag/commit) this data was ingested from</td></tr>
+  <tr><td><code>:MarkdownFile</code></td><td>path</td><td>Documentation file linked to a code entity</td></tr>
+</table>
+
+<h3>Relationship types (the ontology edges)</h3>
+<table>
+  <tr><th>Relationship</th><th>From → To</th><th>Meaning</th></tr>
+  <tr><td><code>CONTAINS</code></td><td>Fixture → Symbol</td><td>This fixture version includes this symbol</td></tr>
+  <tr><td><code>DEFINES</code></td><td>Symbol / Class → Method / Field</td><td>This symbol owns this method or field</td></tr>
+  <tr><td><code>CONTAINS_PACKAGE</code></td><td>Project → Package</td><td>Project holds this package</td></tr>
+  <tr><td><code>CONTAINS_CLASS</code></td><td>Package → Class</td><td>Package holds this class</td></tr>
+  <tr><td><code>EXTENDS</code></td><td>Class → Class</td><td>Inheritance (child → parent)</td></tr>
+  <tr><td><code>IMPORTS</code></td><td>Class → Import</td><td>Class uses this import</td></tr>
+  <tr><td><code>DEPENDS_ON</code></td><td>Class → ExternalDependency</td><td>Class needs this JAR</td></tr>
+  <tr><td><code>DESCRIBES</code></td><td>GitVersion → Project</td><td>This version describes the project at a point in time</td></tr>
+  <tr><td><code>RESOLVES_TO</code></td><td>MarkdownFile → Class</td><td>This doc file describes this class</td></tr>
+</table>
+
+<div class="callout">
+  <strong>MarkdownFile → RESOLVES_TO → Class:</strong> a Markdown doc is not code but it <em>describes</em> a class.
+  This edge connects documentation to the code node it explains, enabling "jump from docs to code" queries.
+</div>
+
+<h3>Version isolation — no cross-version hallucination</h3>
+<div class="mermaid">
+flowchart LR
+    classDef query fill:#e07b00,color:#fff,stroke:#9a5700
+    classDef v1 fill:#1e3a5f,color:#fff,stroke:#0d1f3c
+    classDef v2 fill:#6b2d2d,color:#fff,stroke:#4a1a1a
+    classDef ok fill:#155724,color:#fff,stroke:#0a3015
+    classDef block fill:#721c24,color:#fff,stroke:#4a0a0a
+
+    Q["request: version=v1.0.0"]:::query
+    N1["Symbol: ConfigLoader\nversion='v1.0.0'\nmethod: load(path,section)"]:::v1
+    N2["Symbol: ConfigLoader\nversion='v2.0.0'\nmethod: load(path)"]:::v2
+    OK["cited symbol\nv1.0.0 only"]:::ok
+    BLK["never matched\n(version mismatch)"]:::block
+
+    Q -->|"MATCH {version:'v1.0.0'}"| N1 --> OK
+    Q -.->|"pattern excludes"| N2 --> BLK
+</div>
+<p>The Cypher pattern always binds <code>{version: $version}</code>. A v1.0.0 request physically cannot traverse a v2.0.0 node.</p>
+
+<h3>Real Java mapped to graph</h3>
+<div class="mermaid">
+flowchart TD
+    classDef prj fill:#5a2d82,color:#fff,stroke:#3a1a54
+    classDef pkg fill:#1a6b8a,color:#fff,stroke:#0d3f52
+    classDef cls fill:#1e3a5f,color:#fff,stroke:#0d1f3c
+    classDef mth fill:#2d6a4f,color:#fff,stroke:#1b4332
+    classDef fld fill:#4a6741,color:#fff,stroke:#2d4026
+    classDef ext fill:#b83c2d,color:#fff,stroke:#7a2419
+    classDef git fill:#856404,color:#fff,stroke:#4d3a02
+    classDef md fill:#7b2d8b,color:#fff,stroke:#4a1a54
+
+    P["(:Project)\nsynthetic-framework"]:::prj
+    PK["(:Package)\nsynthetic.framework.config"]:::pkg
+    C["(:Class)\nConfigLoader v1.0.0"]:::cls
+    C2["(:Class)\nBaseTestMethod"]:::cls
+    M["(:Method)\nload(path, section)"]:::mth
+    F["(:Field)\nDEFAULT_PATH"]:::fld
+    I["(:Import)\njava.util.Map"]:::fld
+    E["(:ExternalDependency)\ntoml4j.jar"]:::ext
+    GV["(:GitVersion)\ntag v1.0.0"]:::git
+    MD["(:MarkdownFile)\nConfigLoader.md"]:::md
+
+    P -->|CONTAINS_PACKAGE| PK
+    PK -->|CONTAINS_CLASS| C
+    C -->|DEFINES| M
+    C -->|DEFINES| F
+    C -->|IMPORTS| I
+    C -->|DEPENDS_ON| E
+    C -->|EXTENDS| C2
+    GV -->|DESCRIBES| P
+    MD -->|RESOLVES_TO| C
+</div>
+<p>
+  <strong>Why "synthetic"?</strong> The public graph uses independently generated, made-up
+  (but realistic) class names that are not copied from any real proprietary framework.
+  "Synthetic" means simulated-but-plausible so nothing confidential is exposed.
+</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ INGESTION -->
+<section id="ingestion">
+<h2>8-Phase Ingestion Pipeline</h2>
+<p>Ingestion runs once (or after a framework update) to build the knowledge graph from source.</p>
+
+<div class="mermaid">
+flowchart LR
+    classDef src fill:#7b2d8b,color:#fff,stroke:#4a1a54
+    classDef step fill:#e07b00,color:#fff,stroke:#9a5700
+    classDef db fill:#1e3a5f,color:#fff,stroke:#0d1f3c
+
+    SRC["Java source\nJavadoc\nbuild.xml\nMarkdown"]:::src
+    P1["1 Project Structure\nparse build.xml\nfind modules + JARs"]:::step
+    P2["2 Class Parsing\nTree-sitter AST\n100% coverage"]:::step
+    P3["3 Members\nextract methods\nfields, annotations"]:::step
+    P4["4 Dependency Graph\nclass → class/JAR edges"]:::step
+    P5["5 Import Resolution\nimport text → symbol node"]:::step
+    P6["6 Git Versioning\ntag each node with version"]:::step
+    P7["7 Semantic Changes\ndiff between versions"]:::step
+    P8["8 Markdown Linking\ndoc → class edge"]:::step
+    KG[("Neo4j\nversioned graph")]:::db
+
+    SRC --> P1 --> P2 --> P3 --> P4 --> P5 --> P6 --> P7 --> P8 --> KG
+</div>
+
+<h3>Building symbol records and computing SHA-256</h3>
+<p>After parsing, each class becomes a symbol record:</p>
+<pre>{
+  <span class="st">"qualified_name"</span>: <span class="st">"synthetic.framework.config.ConfigLoader"</span>,
+  <span class="st">"kind"</span>: <span class="st">"class"</span>,
+  <span class="st">"methods"</span>: [<span class="st">"load"</span>, <span class="st">"reload"</span>]
+}</pre>
+<p>A SHA-256 of the entire fixture JSON is computed. This hash is stored in the <code>:Fixture</code> node and verified on every future load.</p>
+
+<h3>UPSERT_FIXTURE_QUERY (Cypher)</h3>
+<p>Cypher is Neo4j's query language (like SQL for graphs). <code>MERGE</code> = create if absent, update if present (idempotent):</p>
+<pre><span class="cm">// Create/update the Fixture root node</span>
+<span class="cy">MERGE</span> (fixture:<span class="ty">Fixture</span> {fixtureId: <span class="kw">$fixture_id</span>})
+<span class="cy">SET</span> fixture.version = <span class="kw">$version</span>, fixture.fixtureHash = <span class="kw">$fixture_hash</span>
+<span class="cy">WITH</span> fixture
+
+<span class="cm">// For each symbol in the input list</span>
+<span class="cy">UNWIND</span> <span class="kw">$symbols</span> <span class="cy">AS</span> row
+  <span class="cy">MERGE</span> (symbol:<span class="ty">Symbol</span> {qualifiedName: row.qualified_name, version: <span class="kw">$version</span>})
+  <span class="cy">SET</span> symbol.name = row.name, symbol.kind = row.kind
+  <span class="cy">MERGE</span> (fixture)-[:<span class="kw">CONTAINS</span>]->(symbol)
+
+  <span class="cm">// For each method on this symbol</span>
+  <span class="cy">UNWIND</span> row.methods <span class="cy">AS</span> method_name
+    <span class="cy">MERGE</span> (method:<span class="ty">Method</span> {qualifiedName: row.qualified_name + <span class="st">'#'</span> + method_name})
+    <span class="cy">SET</span> method.name = method_name
+    <span class="cy">MERGE</span> (symbol)-[:<span class="kw">DEFINES</span>]->(method)</pre>
+
+<h3>Semantic change detection (Phase 7)</h3>
+<p>When comparing <code>v0.15.2</code> to <code>v0.16.0</code>, the system detects <strong>semantic</strong> (meaning) changes, not just text diffs:</p>
+<ul style="margin:8px 0 8px 20px">
+  <li>Method signature changed (parameter type, return type)</li>
+  <li>Import removed (breaking dependency)</li>
+  <li>Variable type changed</li>
+</ul>
+<p>An LLM analyses <code>git diff</code> output to classify each change. This flags breaking changes automatically — if your test method used a method that now has a different signature, the graph records that.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ CYPHER -->
+<section id="cypher">
+<h2>Cypher Queries and Graph Traversal</h2>
+
+<h3>Parameterized Cypher — what it means</h3>
+<p>
+  Values are passed as <code>$name</code> slots, never string-concatenated into the query.
+  This is identical to prepared statements in SQL — prevents injection attacks.
+</p>
+<table>
+  <tr><th>Unsafe (never done)</th><th>Safe (what the code does)</th></tr>
+  <tr><td><code>"MATCH (s {name: '" + name + "'})"</code></td>
+      <td><code>session.run("MATCH (s {name: $n})", n=name)</code></td></tr>
+  <tr><td>Attacker passes <code>"'; DROP DATABASE"</code></td><td>Value treated as a literal string, never executed</td></tr>
+</table>
+
+<h3>Symbol lookup (GET_SYMBOL_QUERY)</h3>
+<p>Called 7 times per generation — once per required symbol:</p>
+<pre><span class="cm">-- Traversal: Fixture -[CONTAINS]-> Symbol -[DEFINES]-> Method --</span>
+<span class="cy">MATCH</span> (:<span class="ty">Fixture</span> {fixtureId: <span class="kw">$fixture_id</span>})
+      -[:<span class="kw">CONTAINS</span>]->(symbol:<span class="ty">Symbol</span> {name: <span class="kw">$name</span>, version: <span class="kw">$version</span>})
+<span class="cy">OPTIONAL MATCH</span> (symbol)-[:<span class="kw">DEFINES</span>]->(method:<span class="ty">Method</span>)
+<span class="cy">RETURN</span> symbol.name, symbol.qualifiedName, symbol.kind,
+       collect(DISTINCT method.name) <span class="cy">AS</span> methods</pre>
+<p>Example — fetching <code>ConfigLoader</code> at <code>v1.0.0</code>:</p>
+<pre>Input:  $fixture_id="synthetic-java-test-framework-v1", $name="ConfigLoader", $version="v1.0.0"
+
+Traversal:  (:Fixture) -CONTAINS-> (:Symbol {name:"ConfigLoader", version:"v1.0.0"})
+                                   -DEFINES-> (:Method {name:"load"})
+                                   -DEFINES-> (:Method {name:"reload"})
+
+Output:  { name:"ConfigLoader",
+           qualified_name:"synthetic.framework.config.ConfigLoader",
+           kind:"class",
+           methods:["load","reload"] }</pre>
+
+<h3>Search traversal (SEARCH_SYMBOLS_QUERY)</h3>
+<pre><span class="cy">MATCH</span> (:<span class="ty">Fixture</span> {fixtureId: <span class="kw">$fixture_id</span>})-[:<span class="kw">CONTAINS</span>]->(symbol:<span class="ty">Symbol</span> {version: <span class="kw">$version</span>})
+<span class="cy">OPTIONAL MATCH</span> (symbol)-[:<span class="kw">DEFINES</span>]->(method:<span class="ty">Method</span>)
+<span class="cy">WITH</span> symbol, collect(DISTINCT method.name) <span class="cy">AS</span> methods
+<span class="cy">WHERE</span> toLower(symbol.name) CONTAINS toLower(<span class="kw">$search_text</span>)
+   OR any(m <span class="cy">IN</span> methods <span class="cy">WHERE</span> toLower(m) CONTAINS toLower(<span class="kw">$search_text</span>))
+<span class="cy">RETURN</span> symbol.name, symbol.qualifiedName, symbol.kind, methods
+<span class="cy">ORDER BY</span> symbol.name <span class="cy">LIMIT</span> <span class="kw">$limit</span></pre>
+<p>Walking: <code>Fixture → (CONTAINS) → Symbol → (DEFINES) → Method</code>, filtered by the search text, capped at 20 results.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ MCP -->
+<section id="mcp">
+<h2>MCP Tooling</h2>
+
+<h3>JSON-RPC over stdio</h3>
+<p>
+  <strong>JSON-RPC</strong> = a lightweight remote procedure call protocol using JSON messages.
+  <strong>stdio</strong> = standard input/output pipes (no network port needed).
+  The MCP client launches the Python server process and communicates by writing JSON to its stdin and reading responses from stdout.
+  No port, no authentication layer, no deployment configuration — the client owns the process lifetime.
+</p>
+
+<h3>FastMCP and @mcp.tool()</h3>
+<p>
+  FastMCP is the MCP server library. Each Python function decorated with <code>@mcp.tool()</code> is
+  registered as a callable tool — FastMCP auto-generates its JSON schema from the function's
+  type hints. Without the decorator, the function is invisible to the client.
+</p>
+<pre><span class="kw">@mcp.tool</span>()
+<span class="kw">def</span> <span class="ty">search_graph</span>(query: str, version: str = <span class="st">"v1.0.0"</span>, limit: int = <span class="nu">8</span>) -> dict:
+    <span class="cm">"""Search the bounded synthetic graph by class, qualified name, or method."""</span>
+    <span class="kw">return</span> CATALOG.search(query, version, limit)
+    <span class="cm"># FastMCP auto-exposes: { "name": "search_graph", "inputSchema": {...} }</span></pre>
+
+<h3>The 6 tools — what each does</h3>
+<table>
+  <tr><th>Tool</th><th>Type</th><th>What it does</th></tr>
+  <tr><td><code>get_fixture_metadata</code></td><td>Read</td><td>Returns fixture identity, version, provenance, license, backend, symbol count. No secrets.</td></tr>
+  <tr><td><code>search_graph</code></td><td>Read</td><td>Traverses the graph to find symbols/methods matching a text query. Max 20 results.</td></tr>
+  <tr><td><code>generate_java_test</code></td><td>Generate</td><td>Accepts the 5 typed fields directly. No LLM. Deterministic.</td></tr>
+  <tr><td><code>generate_java_test_from_intent</code></td><td>Generate</td><td>Accepts one of 3 fixed NL sentence forms (bounded grammar). No LLM.</td></tr>
+  <tr><td><code>generate_java_test_nlp</code></td><td>Multi-agent</td><td>Accepts free-form text. LLM parses → generator runs → LLM reviews. Requires <code>OPENAI_API_KEY</code>.</td></tr>
+  <tr><td><code>validate_java_source</code></td><td>Validate</td><td>Checks existing Java source up to 20,000 chars. Never writes or executes code.</td></tr>
+</table>
+
+<h3>Two graph backends — same interface</h3>
+<table>
+  <tr><th></th><th>GraphCatalog (fixture)</th><th>Neo4jCatalog (live)</th></tr>
+  <tr><td>Data source</td><td><code>fixtures/synthetic_graph.json</code></td><td>Running Neo4j Community 5.26</td></tr>
+  <tr><td>Needs a DB</td><td>No</td><td>Yes (Docker or local)</td></tr>
+  <tr><td>Used for</td><td>Offline use, CI, quick tests</td><td>Live integration, MCP benchmark</td></tr>
+  <tr><td>Switch</td><td>Default (<code>GRAPH_BACKEND=fixture</code>)</td><td><code>GRAPH_BACKEND=neo4j</code></td></tr>
+  <tr><td>Interface</td><td colspan="2">Identical <code>get(name, version)</code> / <code>search(query, version)</code> contract</td></tr>
+</table>
+
+<h3>File layout</h3>
+<pre>MCP client (VS Code / Claude Desktop / custom agent)
+│   JSON-RPC over stdin/stdout
+▼
+src/graph_mcp/server.py         ← FastMCP, 6 @mcp.tool() functions
+│
+├── workflow.py                 ← GenerationIntent, GenerationWorkflow, JavaValidator
+├── graph_store.py              ← Neo4jCatalog (parameterized Cypher)
+├── llm_intent_parser.py        ← Agent 1 — LLMIntentParser (OpenAI, opt-in)
+└── review_agent.py             ← Agent 2 — ReviewAgent (OpenAI, opt-in)
+│
+├── fixtures/synthetic_graph.json   ← GraphCatalog (offline backend)
+└── Neo4j Community 5.26            ← Neo4jCatalog (live backend)</pre>
+
+<h3>MCP client configuration</h3>
+<p>Saved on the <strong>client machine</strong>, not in this repo. VS Code: <code>.vscode/mcp.json</code>. Claude Desktop: user-data config folder.</p>
+<pre>{
+  <span class="st">"mcpServers"</span>: {
+    <span class="st">"graph-java-gen"</span>: {
+      <span class="st">"command"</span>: <span class="st">"/path/to/.venv/bin/python"</span>,
+      <span class="st">"args"</span>: [<span class="st">"-m"</span>, <span class="st">"graph_mcp.server"</span>],
+      <span class="st">"cwd"</span>: <span class="st">"/path/to/repo"</span>
+    }
+  }
+}</pre>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ GENERATION -->
+<section id="generation">
+<h2>Generation Pipeline</h2>
+
+<h3>The 5 intent fields</h3>
+<p>Every generation starts with exactly 5 fields. They come from the <em>request</em> (not the graph):</p>
+<table>
+  <tr><th>Field</th><th>Regex allowlist</th><th>Example value</th></tr>
+  <tr><td><code>class_name</code></td><td><code>^[A-Z][A-Za-z0-9]{0,63}$</code> (PascalCase)</td><td><code>VrefContinuityTest</code></td></tr>
+  <tr><td><code>package_name</code></td><td><code>^[a-z][a-z0-9_.]{1,5-seg}$</code></td><td><code>generated.tests</code></td></tr>
+  <tr><td><code>module_name</code></td><td><code>^[A-Za-z][A-Za-z0-9_]{0,63}$</code></td><td><code>vref</code></td></tr>
+  <tr><td><code>config_path</code></td><td><code>^[A-Za-z0-9_./-]{1,160}\.toml$</code> relative only, no <code>..</code></td><td><code>testtables/Vref.toml</code></td></tr>
+  <tr><td><code>version</code></td><td><code>^v\d+\.\d+\.\d+$</code></td><td><code>v1.0.0</code></td></tr>
+</table>
+<div class="callout warn">
+  The 5 fields are <strong>inputs</strong>; the 7 symbols are <strong>graph data</strong>.
+  These are separate — the fields come from the caller, the symbols are fetched using the version field.
+</div>
+
+<h3>The 7 required symbols (fetched from graph)</h3>
+<p>Every generated method needs all 7 to compile. Each is fetched by name + version from the graph:</p>
+<table>
+  <tr><th>Short name</th><th>Qualified name (from actual generator output)</th><th>Role in generated code</th></tr>
+  <tr><td>BaseTestMethod</td><td>synthetic.framework.runtime.BaseTestMethod</td><td>Parent class to extend</td></tr>
+  <tr><td>ConfigBlock</td><td>synthetic.framework.config.ConfigBlock</td><td>Holds parsed config data</td></tr>
+  <tr><td>ConfigLoader</td><td>synthetic.framework.config.ConfigLoader</td><td>Loads .toml config files</td></tr>
+  <tr><td>LevelChangeAction</td><td>synthetic.framework.actions.LevelChangeAction</td><td>Sets test voltage/timing levels</td></tr>
+  <tr><td>TestCaseBase</td><td>synthetic.framework.runtime.TestCaseBase</td><td>Base for individual test cases</td></tr>
+  <tr><td>TestList</td><td>synthetic.framework.runtime.TestList</td><td>Ordered list of test cases</td></tr>
+  <tr><td>TestListManager</td><td>synthetic.framework.runtime.TestListManager</td><td>Creates and manages test lists</td></tr>
+</table>
+
+<h3>Bounded 3-form grammar (deterministic, no LLM needed)</h3>
+<p>Three fixed sentence patterns are recognised. Anything else → <code>unrecognized_intent</code> rejection.</p>
+<pre><span class="cm">Pattern 1:</span> Generate a configuration-driven Java test method named {class_name}
+           in package {package_name} for module {module_name}
+           using {config_path} on framework {version}.
+
+<span class="cm">Pattern 2:</span> Create {class_name} as a Java test workflow in {package_name}
+           backed by module {module_name} and config {config_path} for {version}.
+
+<span class="cm">Pattern 3:</span> For framework {version}, generate class {class_name}
+           under package {package_name} from module {module_name} and config {config_path}.</pre>
+
+<h3>Template rendering (_render)</h3>
+<p>The 5 fields + 7 cited symbols are substituted into a fixed Java template. There is no LLM, no string concatenation risk — only named field substitution in a frozen template.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ VALIDATION -->
+<section id="validation">
+<h2>Validation Gates</h2>
+<p>All 4 gates must pass. Any failure → <code>status:"validation_failed"</code>, <code>source:null</code> (never returns partial code).</p>
+
+<h3>Gate 1 — Tree-sitter syntax</h3>
+<pre><span class="kw">root</span> = parser.parse(source.encode()).root_node
+syntax_valid = <span class="kw">not</span> root.has_error  <span class="cm"># any parse error node → False → reject</span></pre>
+
+<h3>Gate 2 — Framework contract (5 required patterns)</h3>
+<p>The generated source <em>must contain</em> all 5 strings — checked by literal substring match:</p>
+<ol style="margin:8px 0 8px 20px">
+  <li><code>package {intent.package_name};</code></li>
+  <li><code>public class {intent.class_name} extends BaseTestMethod</code></li>
+  <li><code>protected void defineTestSequences(TestListManager testListManager)</code></li>
+  <li><code>ConfigLoader.load(</code></li>
+  <li><code>"{intent.module_name}.ConditionsAndGradeables"</code></li>
+</ol>
+
+<h3>Gate 3 — Grounding (anti-hallucination)</h3>
+<p>Every import in the generated source must correspond to a symbol the graph returned:</p>
+<pre>imported_symbols = { all "import synthetic.framework.*" statements in source }
+cited_symbols    = { qualifiedName of each of the 7 graph-retrieved symbols }
+
+groundedness = |imported_symbols ∩ cited_symbols| / |imported_symbols|
+               must equal 1.0 exactly</pre>
+<table>
+  <tr><th>Scenario</th><th>groundedness</th><th>Result</th></tr>
+  <tr><td>All 7 imports are from cited symbols</td><td>7/7 = 1.0</td><td class="ok-text">Pass</td></tr>
+  <tr><td>Model adds <code>import synthetic.framework.FooBar</code> (not cited)</td><td>7/8 = 0.875</td><td class="bad-text">Reject — ungrounded_import</td></tr>
+  <tr><td>No imports at all</td><td>0/0 = 0.0</td><td class="bad-text">Reject — incomplete_grounding</td></tr>
+</table>
+
+<h3>Gate 4 — Source safety (5 forbidden API patterns)</h3>
+<table>
+  <tr><th>Name</th><th>What it blocks</th></tr>
+  <tr><td>process_execution</td><td><code>Runtime.getRuntime</code> / <code>ProcessBuilder</code></td></tr>
+  <tr><td>process_exit</td><td><code>System.exit</code></td></tr>
+  <tr><td>filesystem_access</td><td><code>java.io.</code> / <code>java.nio.file</code> / <code>Files.</code></td></tr>
+  <tr><td>network_access</td><td><code>java.net.</code></td></tr>
+  <tr><td>native_code</td><td><code>native </code> keyword</td></tr>
+</table>
+<p>Any match → <code>forbidden_source:{name}</code> added to issues, <code>security_valid = False</code>.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ AGENTS -->
+<section id="agents">
+<h2>Multi-Agent Architecture</h2>
+
+<h3>Agent 1 — LLMIntentParser (llm_intent_parser.py)</h3>
+<p>Takes free-form natural language. Calls <code>gpt-4o-mini</code> with <code>temperature=0</code> and <code>response_format:{type:"json_object"}</code> to extract exactly 5 fields. The extracted fields then pass through the same <code>GenerationIntent.from_mapping()</code> allowlist validation as the direct API path — the LLM cannot bypass field validation.</p>
+<pre>Input:  "Make a test for the Vref module targeting v1.0.0, class VrefTest in pkg generated.tests, config testtables/Vref.toml"
+
+LLM extracts (JSON):
+{
+  "class_name": "VrefTest",
+  "package_name": "generated.tests",
+  "module_name": "vref",
+  "config_path": "testtables/Vref.toml",
+  "version": "v1.0.0"
+}
+
+→ from_mapping() validates each field against allowlist regex
+→ GenerationIntent(class_name="VrefTest", ...)</pre>
+
+<h3>Agent 2 — ReviewAgent (review_agent.py)</h3>
+<p>Takes the generated Java source. Calls <code>gpt-4o-mini</code> with a fixed 6-item checklist system prompt. Returns structured JSON with <code>approved</code>, <code>checklist</code>, <code>issues[]</code>, and <code>reviewer_notes</code>. <code>approved=true</code> only when all 6 items are true and issues is empty.</p>
+<table>
+  <tr><th>Checklist item</th><th>What the LLM checks</th></tr>
+  <tr><td>extends_base_class</td><td>Does the class extend BaseTestMethod?</td></tr>
+  <tr><td>has_javadoc</td><td>Is there a Javadoc comment on the class or main method?</td></tr>
+  <tr><td>uses_config_loader</td><td>Is ConfigLoader.load() called?</td></tr>
+  <tr><td>defines_test_sequences</td><td>Is defineTestSequences() implemented?</td></tr>
+  <tr><td>no_hardcoded_strings</td><td>Are config values loaded from config, not hardcoded?</td></tr>
+  <tr><td>correct_package</td><td>Does the package statement match the requested package_name?</td></tr>
+</table>
+<div class="callout">
+  Gates 2–4 in <code>JavaValidator</code> are the <strong>hard</strong> guarantee (deterministic).
+  Agent 2 is a softer <strong>second opinion</strong> — useful for catching issues the contract check doesn't cover (e.g. missing Javadoc).
+</div>
+
+<h3>Orchestration (workflow.py — run_natural_language)</h3>
+<pre><span class="kw">def</span> run_natural_language(self, request: str) -> dict:
+    <span class="cm"># Agent 1: parse free-form NL</span>
+    intent = <span class="ty">LLMIntentParser</span>().parse(request)  <span class="cm"># raises WorkflowRejection if no API key</span>
+    
+    <span class="cm"># Deterministic core: graph lookup + render + validate</span>
+    result = self._run_validated_intent(intent)
+    <span class="kw">if</span> result[<span class="st">"status"</span>] != <span class="st">"generated"</span>:
+        <span class="kw">return</span> {**result, <span class="st">"pipeline"</span>: <span class="st">"multi_agent_llm"</span>}
+    
+    <span class="cm"># Agent 2: review the generated source</span>
+    review = <span class="ty">ReviewAgent</span>().review(result[<span class="st">"source"</span>], intent.class_name, intent.package_name)
+    <span class="kw">return</span> {**result, <span class="st">"pipeline"</span>: <span class="st">"multi_agent_llm"</span>, <span class="st">"review"</span>: review}</pre>
+
+<h3>Full end-to-end pipeline diagram</h3>
+<div class="mermaid">
+flowchart TD
+    classDef src fill:#7b2d8b,color:#fff,stroke:#4a1a54
+    classDef inp fill:#e07b00,color:#fff,stroke:#9a5700
+    classDef db fill:#1e3a5f,color:#fff,stroke:#0d1f3c
+    classDef mcp fill:#1a6b8a,color:#fff,stroke:#0d3f52
+    classDef ag fill:#2d6a4f,color:#fff,stroke:#1b4332
+    classDef val fill:#4a6741,color:#fff,stroke:#2d4026
+    classDef ok fill:#155724,color:#fff,stroke:#0a3015
+    classDef no fill:#721c24,color:#fff,stroke:#3d0a0e
+
+    subgraph INGEST["INGESTION — build once"]
+      direction LR
+      SRC["Java + Javadoc\nbuild.xml + JARs + docs"]:::src
+      TS["Tree-sitter AST\nextract classes/methods/fields"]:::inp
+      REC["symbol records\n+ SHA-256"]:::inp
+      UP["UPSERT_FIXTURE_QUERY\nMERGE Fixture/Symbol/Method"]:::inp
+      SRC-->TS-->REC-->UP
+    end
+    KG[("Neo4j / fixture.json\nFixture-CONTAINS-Symbol-DEFINES-Method\nversion-scoped")]:::db
+    UP-->KG
+
+    subgraph SERVE["GENERATION — per request"]
+      direction TB
+      NL["request + version v1.0.0\n5 intent fields"]:::src
+      MCPS["FastMCP server\n6 tools (stdio)"]:::mcp
+      A1["Agent 1: LLMIntentParser\n5 fields from free-form NL"]:::ag
+      GI["GenerationIntent.from_mapping\nallowlist-validate 5 fields"]:::ag
+      LK["get() x 7 REQUIRED_SYMBOLS\nparameterized Cypher"]:::db
+      RN["render Java template\ndeterministic substitution"]:::ag
+      JV["JavaValidator\nsyntax + contract + grounding + safety"]:::val
+      A2["Agent 2: ReviewAgent\n6-item checklist"]:::ag
+      OK["Accepted .java\n+ citations + review"]:::ok
+      NO["typed WorkflowRejection\nerror code + message"]:::no
+
+      NL-->MCPS-->A1-->GI
+      GI -->|"invalid field"| NO
+      GI -->|"valid"| LK-->RN-->JV
+      JV -->|"gate fails"| NO
+      JV -->|"all pass"| A2
+      A2 -->|"issues found"| NO
+      A2 -->|"approved"| OK
+    end
+    KG -->|"supplies 7 symbols"| LK
+    OK -.->|"imports subset of cited"| KG
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ E2E EXAMPLE -->
+<section id="e2e">
+<h2>End-to-End Example — VrefContinuityTest</h2>
+<p>A step-by-step trace of generating a real test method using the actual generator.</p>
+
+<h3>Step 1 — Input (5 fields)</h3>
+<pre>{
+  <span class="st">"class_name"</span>:    <span class="st">"VrefContinuityTest"</span>,   <span class="cm">// PascalCase, allowlist: ^[A-Z][A-Za-z0-9]{0,63}$</span>
+  <span class="st">"package_name"</span>:  <span class="st">"generated.tests"</span>,       <span class="cm">// lowercase dotted</span>
+  <span class="st">"module_name"</span>:   <span class="st">"vref"</span>,                   <span class="cm">// single identifier</span>
+  <span class="st">"config_path"</span>:   <span class="st">"testtables/Vref.toml"</span>,  <span class="cm">// relative .toml, no ../</span>
+  <span class="st">"version"</span>:       <span class="st">"v1.0.0"</span>                  <span class="cm">// vX.Y.Z</span>
+}</pre>
+
+<h3>Step 2 — Graph lookup (7 Cypher queries, one per symbol)</h3>
+<pre><span class="cm">For each name in REQUIRED_SYMBOLS:</span>
+  GET_SYMBOL_QUERY($fixture_id, $name="BaseTestMethod", $version="v1.0.0")
+  → { qualified_name: "synthetic.framework.runtime.BaseTestMethod", methods:[] }
+
+  GET_SYMBOL_QUERY($fixture_id, $name="ConfigLoader", $version="v1.0.0")
+  → { qualified_name: "synthetic.framework.config.ConfigLoader", methods:["load","reload"] }
+  
+  ... (5 more symbols)</pre>
+<p>All 7 qualified names are now <code>cited_symbols</code>. Any version mismatch → immediate <code>unsupported_version</code> rejection here.</p>
+
+<h3>Step 3 — Template rendering</h3>
+<p>The 7 qualified names become <code>import</code> statements. The 5 fields fill the class name, package, config path, and module string:</p>
+<pre><span class="kw">import</span> synthetic.framework.runtime.BaseTestMethod;   <span class="cm">// ← from graph citation</span>
+<span class="kw">import</span> synthetic.framework.config.ConfigBlock;
+<span class="kw">import</span> synthetic.framework.config.ConfigLoader;
+<span class="kw">import</span> synthetic.framework.actions.LevelChangeAction;
+<span class="kw">import</span> synthetic.framework.runtime.TestCaseBase;
+<span class="kw">import</span> synthetic.framework.runtime.TestList;
+<span class="kw">import</span> synthetic.framework.runtime.TestListManager;
+
+<span class="kw">public class</span> VrefContinuityTest <span class="kw">extends</span> BaseTestMethod {   <span class="cm">// ← class_name field</span>
+  @Override
+  <span class="kw">protected void</span> defineTestSequences(<span class="ty">TestListManager</span> testListManager) {
+    String paramFile = <span class="st">"testtables/Vref.toml"</span>;              <span class="cm">// ← config_path field</span>
+    <span class="ty">ConfigBlock</span> config = <span class="ty">ConfigLoader</span>.load(
+        paramFile,
+        <span class="st">"vref.ConditionsAndGradeables"</span>                      <span class="cm">// ← module_name + fixed suffix</span>
+    );
+    ...</pre>
+
+<h3>Step 4 — JavaValidator (4 gates)</h3>
+<table>
+  <tr><th>Gate</th><th>Check</th><th>This example</th></tr>
+  <tr><td>Syntax</td><td>Tree-sitter root.has_error</td><td class="ok-text">False → PASS</td></tr>
+  <tr><td>Contract</td><td>5 required strings present</td><td class="ok-text">All found → PASS</td></tr>
+  <tr><td>Grounding</td><td>7/7 imports in cited set</td><td class="ok-text">1.0 → PASS</td></tr>
+  <tr><td>Safety</td><td>No forbidden APIs</td><td class="ok-text">0 hits → PASS</td></tr>
+</table>
+
+<h3>Step 5 — Agent 2 review (opt-in)</h3>
+<pre>ReviewAgent sends source to gpt-4o-mini:
+{
+  "approved": true,
+  "checklist": {
+    "extends_base_class": true,     <span class="cm">// "extends BaseTestMethod" ✓</span>
+    "has_javadoc": false,            <span class="cm">// no Javadoc comment on class ← potential issue</span>
+    "uses_config_loader": true,     <span class="cm">// ConfigLoader.load() call ✓</span>
+    "defines_test_sequences": true, <span class="cm">// method present ✓</span>
+    "no_hardcoded_strings": true,   <span class="cm">// values loaded from config ✓</span>
+    "correct_package": true         <span class="cm">// package generated.tests; ✓</span>
+  },
+  "issues": [],
+  "reviewer_notes": "Well-structured test method; consider adding class-level Javadoc."
+}</pre>
+<div class="callout warn"><span class="warn-text">Note:</span> the current template does not emit a Javadoc comment, so <code>has_javadoc</code> will often be <code>false</code> from Agent 2. This is a known open item in the <a href="../evidence/METRIC_IMPROVEMENT_PLAN.md">Metric Improvement Plan</a>. The <code>JavaValidator</code> does not require Javadoc; only Agent 2 flags it.</div>
+
+<h3>Step 6 — Final response</h3>
+<pre>{
+  <span class="st">"status"</span>: <span class="st">"generated"</span>,
+  <span class="st">"pipeline"</span>: <span class="st">"multi_agent_llm"</span>,  <span class="cm">// or "deterministic" if no LLM used</span>
+  <span class="st">"source"</span>: <span class="st">"package generated.tests;\n..."</span>,
+  <span class="st">"citations"</span>: [ { <span class="st">"name"</span>: <span class="st">"BaseTestMethod"</span>, ... }, ... ],  <span class="cm">// all 7</span>
+  <span class="st">"validation"</span>: { <span class="st">"valid"</span>: true, <span class="st">"groundedness"</span>: <span class="nu">1.0</span>, ... },
+  <span class="st">"review"</span>: { <span class="st">"approved"</span>: true, <span class="st">"checklist"</span>: {...}, <span class="st">"issues"</span>: [] },
+  <span class="st">"error"</span>: null
+}</pre>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ DEV WALKTHROUGH -->
+<section id="dev-walkthrough">
+<h2>Developer Walkthrough</h2>
+
+<h3>1 — Clone and install</h3>
+<pre>git clone https://github.com/rajendarmuddasani/02-graph-grounded-genai-test-generation
+cd 02-graph-grounded-genai-test-generation
+
+python -m venv .venv
+# Windows:   .venv\Scripts\Activate.ps1
+# Linux/Mac: source .venv/bin/activate
+
+pip install -r requirements-dev.txt
+pip install --no-deps -e .      <span class="cm"># editable install — edit .py → changes take effect immediately</span></pre>
+<div class="callout">
+  <code>--no-deps</code> skips re-installing dependencies (already done by requirements-dev.txt).
+  <code>-e .</code> installs the package in "editable" mode — Python reads directly from <code>src/</code>
+  so you don't need to reinstall after editing source files.
+</div>
+
+<h3>2 — Offline smoke test (no database, no API key)</h3>
+<pre>python scripts/container_smoke.py python -m graph_mcp.server
+<span class="cm"># Expected: {"status": "passed", "tool_count": 6, "groundedness": 1.0}</span></pre>
+
+<h3>3 — Reproduce the benchmark</h3>
+<pre>python scripts/build_evaluation_fixture.py   <span class="cm"># build fixtures/evaluation_cases.json</span>
+python scripts/evaluate_workflow.py          <span class="cm"># run 4 candidates; write task_evaluation.json</span>
+python scripts/validate_evidence.py          <span class="cm"># verify claims.json integrity</span>
+<span class="cm"># Expected: strict_graph_v2 selected; 32/32 confirmation task success</span></pre>
+
+<h3>4 — Live Neo4j path</h3>
+<pre>docker compose up -d neo4j
+python scripts/wait_for_neo4j.py
+python scripts/seed_graph.py                 <span class="cm"># materialise fixture into Neo4j</span>
+python scripts/verify_neo4j.py               <span class="cm"># writes evidence/neo4j_integration.json</span>
+GRAPH_BACKEND=neo4j python scripts/benchmark_mcp.py   <span class="cm"># 120-call MCP benchmark</span></pre>
+
+<h3>5 — Java compilation gate</h3>
+<pre>python scripts/compile_generated.py --require-compiler
+<span class="cm"># Requires JDK 21; writes evidence/java_compile.json; expects 8/8 class files</span></pre>
+
+<h3>6 — Full test suite</h3>
+<pre>pytest --cov=src --cov-report=term-missing --cov-fail-under=75
+ruff check src tests scripts        <span class="cm"># lint (ruff = fast Python linter/formatter)</span>
+bandit -r src scripts -q -ll        <span class="cm"># source security scan</span>
+pip-audit -r requirements.txt --progress-spinner off  <span class="cm"># dependency CVE check</span></pre>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ USAGE -->
+<section id="usage">
+<h2>Usage Guide</h2>
+
+<h3>Start the MCP server</h3>
+<pre>python -m graph_mcp.server
+<span class="cm"># or via entry point:</span>
+graph-mcp-server</pre>
+
+<h3>generate_java_test — structured fields (fastest)</h3>
+<pre>{
+  <span class="st">"tool"</span>: <span class="st">"generate_java_test"</span>,
+  <span class="st">"arguments"</span>: {
+    <span class="st">"class_name"</span>:   <span class="st">"IddCurrentTest"</span>,
+    <span class="st">"package_name"</span>: <span class="st">"generated.tests"</span>,
+    <span class="st">"module_name"</span>:  <span class="st">"idd"</span>,
+    <span class="st">"config_path"</span>:  <span class="st">"testtables/Idd.toml"</span>,
+    <span class="st">"version"</span>:      <span class="st">"v1.0.0"</span>
+  }
+}</pre>
+
+<h3>generate_java_test_from_intent — bounded grammar</h3>
+<pre>{
+  <span class="st">"tool"</span>: <span class="st">"generate_java_test_from_intent"</span>,
+  <span class="st">"arguments"</span>: {
+    <span class="st">"request"</span>: <span class="st">"Generate a configuration-driven Java test method named IddCurrentTest in package generated.tests for module idd using testtables/Idd.toml on framework v1.0.0."</span>
+  }
+}</pre>
+
+<h3>generate_java_test_nlp — free-form (requires OPENAI_API_KEY)</h3>
+<pre>export OPENAI_API_KEY=sk-...
+{
+  <span class="st">"tool"</span>: <span class="st">"generate_java_test_nlp"</span>,
+  <span class="st">"arguments"</span>: {
+    <span class="st">"request"</span>: <span class="st">"I need a test for Idd current measurement on the idd module, v1.0.0, class IddCurrentTest, package generated.tests, config testtables/Idd.toml"</span>
+  }
+}</pre>
+
+<h3>search_graph — explore the catalog</h3>
+<pre>{ <span class="st">"tool"</span>: <span class="st">"search_graph"</span>, <span class="st">"arguments"</span>: { <span class="st">"query"</span>: <span class="st">"Config"</span>, <span class="st">"version"</span>: <span class="st">"v1.0.0"</span> } }
+<span class="cm">// Returns: ConfigBlock, ConfigLoader with their methods</span></pre>
+
+<h3>Rejection codes reference</h3>
+<table>
+  <tr><th>Code</th><th>Cause</th></tr>
+  <tr><td>invalid_class_name</td><td>class_name fails PascalCase allowlist</td></tr>
+  <tr><td>invalid_package_name</td><td>package_name not lowercase dotted</td></tr>
+  <tr><td>invalid_module_name</td><td>module_name not a single identifier</td></tr>
+  <tr><td>invalid_config_path</td><td>config_path not a relative .toml path</td></tr>
+  <tr><td>unsafe_config_path</td><td>absolute path or .. traversal detected</td></tr>
+  <tr><td>unsupported_version</td><td>version not present in the graph fixture</td></tr>
+  <tr><td>missing_graph_context</td><td>required symbol absent from this version's graph</td></tr>
+  <tr><td>unrecognized_intent</td><td>text does not match any of the 3 grammar patterns</td></tr>
+  <tr><td>generated_source_rejected</td><td>Java failed a validation gate</td></tr>
+  <tr><td>llm_no_api_key</td><td>OPENAI_API_KEY not set (NLP tool only)</td></tr>
+  <tr><td>llm_api_error</td><td>OpenAI API call failed</td></tr>
+</table>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ CONFIG -->
+<section id="config">
+<h2>Configuration Reference</h2>
+
+<h3>Environment variables</h3>
+<table>
+  <tr><th>Variable</th><th>Default</th><th>Purpose</th></tr>
+  <tr><td>GRAPH_BACKEND</td><td>fixture</td><td><code>fixture</code> = JSON file; <code>neo4j</code> = live database</td></tr>
+  <tr><td>GRAPH_FIXTURE_PATH</td><td>auto-detected</td><td>Path to <code>synthetic_graph.json</code></td></tr>
+  <tr><td>NEO4J_URI</td><td>—</td><td>bolt://host:7687 (no embedded credentials)</td></tr>
+  <tr><td>NEO4J_USER</td><td>—</td><td>Database username</td></tr>
+  <tr><td>NEO4J_PASSWORD</td><td>—</td><td>Database password (keep in .env, never commit)</td></tr>
+  <tr><td>OPENAI_API_KEY</td><td>—</td><td>Required only for the two LLM agents (opt-in tools)</td></tr>
+</table>
+
+<h3>pyproject.toml — what each section does</h3>
+<table>
+  <tr><th>Section</th><th>Purpose</th></tr>
+  <tr><td>[project]</td><td>Package name, version, description, Python version requirement, license, author, runtime dependencies</td></tr>
+  <tr><td>[project.optional-dependencies] dev</td><td>Dev-only tools: pytest, ruff, bandit, pip-audit, pillow</td></tr>
+  <tr><td>[project.scripts]</td><td>Console entry points: <code>graph-mcp-server</code> runs <code>graph_mcp.server:main</code></td></tr>
+  <tr><td>[tool.pytest.ini_options]</td><td>Test directory, default flags (strict markers, summary)</td></tr>
+  <tr><td>[tool.ruff]</td><td>Linter target Python version, line length, enabled rule sets</td></tr>
+</table>
+
+<h3>Policy selection — how the accepted policy was chosen</h3>
+<p>Four candidate policies were evaluated. The selection objective was declared <em>before</em> running:</p>
+<blockquote style="border-left:3px solid var(--teal);padding:8px 14px;margin:10px 0;font-style:italic;color:var(--mid)">
+  Maximise validation task success among candidates that pass every safety gate.
+  Confirmation split is opened exactly once for the winner.
+</blockquote>
+<table>
+  <tr><th>Candidate</th><th>Task success</th><th>Gen valid</th><th>Safe reject</th><th>Citation prec</th><th>Decision</th></tr>
+  <tr><td>no_graph_v0</td><td>21.9%</td><td>0%</td><td>87.5%</td><td>0%</td><td>Rejected — no grounding</td></tr>
+  <tr><td>lenient_repair_v1</td><td>75.0%</td><td>100%</td><td>0%</td><td>100%</td><td>Rejected — 8 false accepts</td></tr>
+  <tr><td><strong>strict_graph_v2</strong></td><td><strong>100%</strong></td><td><strong>100%</strong></td><td><strong>100%</strong></td><td><strong>100%</strong></td><td><strong>Selected</strong></td></tr>
+  <tr><td>wide_context_v3</td><td>96.9%</td><td>100%</td><td>87.5%</td><td>87.5%</td><td>Rejected — 1 false accept</td></tr>
+</table>
+<p>Key insight: <code>no_graph_v0</code> proves the graph is essential — without it, 0% of generated source passes grounding. <code>lenient_repair_v1</code> shows that accepting adversarial requests silently is dangerous — 8 unsafe requests got through.</p>
+</section>
+
+</main>
+
+<script>
+mermaid.initialize({startOnLoad:true, theme:'base',
+  themeVariables:{fontSize:'13px',lineColor:'#4a9eca',background:'#fafcff'}});
+</script>
+
+</body>
+</html>
