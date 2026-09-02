@@ -71,6 +71,19 @@ For framework VERSION, generate class CLASS under package PACKAGE from module MO
 
 This grammar is a safety and evaluation choice, not evidence of broad language understanding.
 
+### `generate_public_smt8_bundle`
+
+Accepts a product-neutral TOML string and returns three validated Java artifacts:
+TestMethod, TestCase, and DataHandler. Supported method families are `voltage`,
+`leakage`, and `functional`. Imports are grounded against the dedicated public SDK
+fixture.
+
+### `generate_java_test_nlp`
+
+Uses the optional LLM intent parser, the deterministic original generator, and the
+post-generation review agent. It requires `OPENAI_API_KEY`; extracted fields still pass
+through the same deterministic validation gates.
+
 ### `validate_java_source`
 
 Accepts source plus the same structured identity fields. Source is limited to 20,000 characters and is parsed, checked, and discarded. The tool does not compile, write, or execute it.
@@ -114,6 +127,12 @@ Generated source that fails a downstream gate returns `validation_failed` and no
 
 ## Protocol Validation
 
-`tests/test_mcp_protocol.py` launches the server as a subprocess, performs a real MCP initialization and tool-list exchange, calls valid generation, and verifies traversal rejection. `MCP_TEST_GRAPH_BACKEND=neo4j` runs the same protocol against the live graph service.
+`tests/test_mcp_protocol.py` launches the server as a subprocess, verifies all seven
+registered tools, exercises both deterministic generation paths, and checks traversal
+rejection. `MCP_TEST_GRAPH_BACKEND=neo4j` runs the original workflow protocol against
+the live graph service.
 
-The local live benchmark executed 120 sequential calls through Neo4j with zero protocol errors. See `evidence/mcp_benchmark.json`; those local measurements are not a production SLO.
+The frozen local benchmark executed 120 sequential calls through Neo4j with zero
+protocol errors on the original five-tool baseline. It predates the optional NLP and
+public bundle additions and is not a current tool-count measurement. See
+`evidence/mcp_benchmark.json`; those local measurements are not a production SLO.

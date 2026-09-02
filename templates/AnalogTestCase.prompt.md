@@ -7,7 +7,7 @@ description: 'Generate a generic measurement-oriented Java test case from graph 
 
 # Generate a generic measurement-oriented test case using public-safe framework-neutral structure
 
-# Use repository context, configuration files, and graph-backed project metadata when available.
+Use repository context, configuration files, and graph-backed project metadata when available.
 
 ## Recommended workflow
 

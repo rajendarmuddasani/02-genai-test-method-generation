@@ -39,7 +39,7 @@ Do not reuse the local Compose password in another environment.
 The workflow defines four jobs:
 
 1. Python 3.10/3.12 tests, coverage, lint, fixture replay, claim validation, dependency audit, and Bandit.
-2. JDK 21 compilation of accepted generated Java plus synthetic stubs.
+2. Temurin 21 compilation targeting Java 17 for generated Java and synthetic stubs.
 3. Neo4j 5.26.29 service, fixture materialization, live retrieval, and Neo4j-backed MCP protocol.
 4. Non-root Linux image build, UID assertion, and MCP-over-container stdio smoke.
 

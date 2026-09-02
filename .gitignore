@@ -92,10 +92,10 @@ temp/
 .coverage
 htmlcov/
 
-# Private portfolio material
+# Unpublished local documentation
 pdocs/
 
-# Internal pilot notes — not public evidence
+# Unpublished evaluation notes
 evidence/internal_pilot_note.md
 
 # OS specific

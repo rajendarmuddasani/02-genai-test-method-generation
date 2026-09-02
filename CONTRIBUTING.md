@@ -8,7 +8,7 @@ Contributions should preserve the bounded, synthetic, evidence-backed MCP workfl
 - prefer small, reviewable pull requests,
 - update documentation when behavior changes,
 - retain failed candidate results and predeclared selection rules,
-- avoid internal-only workflow notes or interview-preparation material,
+- keep local planning notes and unpublished working material out of the repository,
 - never weaken a rejection or validation gate only to improve task-success metrics.
 
 ## Development Flow

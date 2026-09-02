@@ -1,0 +1,9 @@
+[test]
+name = "CoreVoltage"
+package = "publicdemo.tests"
+method = "voltage"
+pin = "VCORE"
+low_limit = 0.75
+high_limit = 0.85
+force_value = 0.8
+samples = 16

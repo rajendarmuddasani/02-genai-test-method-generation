@@ -7,7 +7,7 @@ description: 'Generate a configuration-driven Java test method from graph and fi
 
 # Generate a Java test method that reads runtime behavior from configuration instead of hardcoded arrays
 
-# Use repository context, configuration files, and graph-backed project metadata when available. Do not assume unpublished internal package names or private framework classes.
+Use repository context, configuration files, and graph-backed project metadata when available. Do not assume unpublished internal package names or private framework classes.
 
 ## Recommended workflow
 
@@ -45,6 +45,7 @@ description: 'Generate a configuration-driven Java test method from graph and fi
 - **IMPORT RULE**: Use explicit imports only.
 
 ## Configuration Reference (INPUT ONLY - DO NOT GENERATE)
+
 ```toml
 [{MODULE}]
 
@@ -68,6 +69,7 @@ testCaseParams = ["{param1}", "{param2}"]
 ```
 
 ### Required Structure
+
 ```java
 import framework.actions.LevelChangeAction;
 import framework.config.ConfigBlock;

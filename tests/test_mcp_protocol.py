@@ -36,10 +36,26 @@ async def _exercise_server() -> None:
                 "generate_java_test",
                 "generate_java_test_from_intent",
                 "generate_java_test_nlp",
+                "generate_public_smt8_bundle",
                 "get_fixture_metadata",
                 "search_graph",
                 "validate_java_source",
             }
+
+            public_bundle = await session.call_tool(
+                "generate_public_smt8_bundle",
+                arguments={
+                    "toml_spec": (
+                        "[test]\nname='CoreVoltage'\npackage='publicdemo.tests'\n"
+                        "method='voltage'\npin='VCORE'\nlow_limit=0.75\nhigh_limit=0.85\n"
+                        "force_value=0.8\nsamples=16\n"
+                    )
+                },
+            )
+            public_payload = _payload(public_bundle)
+            assert public_payload["status"] == "generated"
+            assert public_payload["validation"]["groundedness"] == 1.0
+            assert len(public_payload["artifacts"]) == 3
 
             result = await session.call_tool(
                 "generate_java_test",

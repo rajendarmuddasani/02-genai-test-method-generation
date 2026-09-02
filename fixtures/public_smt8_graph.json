@@ -1,0 +1,26 @@
+{
+  "fixture_id": "public-synthetic-smt8-style-sdk-v1",
+  "version": "v1.0.0",
+  "provenance": "Independently generated product-neutral public SDK metadata",
+  "license": "CC0-1.0",
+  "symbols": [
+    {
+      "name": "MeasurementApi",
+      "qualified_name": "synthetic.smt8.MeasurementApi",
+      "kind": "interface",
+      "methods": ["measureVoltage", "measureLeakage", "executeFunctional"]
+    },
+    {
+      "name": "PublicTestMethod",
+      "qualified_name": "synthetic.smt8.PublicTestMethod",
+      "kind": "class",
+      "methods": ["execute", "evaluate"]
+    },
+    {
+      "name": "TestResult",
+      "qualified_name": "synthetic.smt8.TestResult",
+      "kind": "record",
+      "methods": []
+    }
+  ]
+}

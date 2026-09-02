@@ -156,8 +156,8 @@ tr:nth-child(even) td{background:#f0f5fb}
 <p>
   A system that converts a natural-language or structured request into a validated,
   compilable Java test method for post-silicon ATE test programs.
-  Every generated class imports <em>only</em> symbols that were retrieved from a versioned
-  knowledge graph — hallucinated imports are structurally impossible.
+  Framework imports in every generated class are checked against symbols retrieved from a
+  versioned graph. The original workflow separately permits one explicit JDK import.
   Unsafe, malformed, or ungrounded output is rejected with a typed error code rather than
   silently delivered.
 </p>
@@ -166,9 +166,10 @@ tr:nth-child(even) td{background:#f0f5fb}
   <div class="card"><div class="num">5</div><h4>Intent Fields</h4>
     <ul><li>class_name</li><li>package_name</li><li>module_name</li><li>config_path</li><li>version</li></ul>
   </div>
-  <div class="card"><div class="num">6</div><h4>MCP Tools</h4>
+  <div class="card"><div class="num">7</div><h4>MCP Tools</h4>
     <ul><li>get_fixture_metadata</li><li>search_graph</li><li>generate_java_test</li>
-        <li>generate_java_test_from_intent</li><li>generate_java_test_nlp</li><li>validate_java_source</li></ul>
+        <li>generate_java_test_from_intent</li><li>generate_java_test_nlp</li>
+        <li>generate_public_smt8_bundle</li><li>validate_java_source</li></ul>
   </div>
   <div class="card"><div class="num">7</div><h4>Required Symbols</h4>
     <ul><li>BaseTestMethod</li><li>ConfigBlock</li><li>ConfigLoader</li><li>LevelChangeAction</li>
@@ -198,6 +199,9 @@ tr:nth-child(even) td{background:#f0f5fb}
   <li><strong>Agent 2</strong> (optional LLM) audits the result against a 6-item review checklist.</li>
   <li>A validated Java class is returned — or a typed rejection with a machine-readable error code.</li>
 </ul>
+<p>A second deterministic path accepts a product-neutral TOML specification and returns a
+validated TestMethod, TestCase, and DataHandler bundle for voltage, leakage, or functional
+method families.</p>
 <div class="callout tip">
   The deterministic path (steps 3–6) works with <strong>zero LLM calls</strong>.
   The multi-agent path adds Agent 1 and Agent 2 on top when <code>OPENAI_API_KEY</code> is set.
@@ -213,7 +217,7 @@ tr:nth-child(even) td{background:#f0f5fb}
   <tr><td>Offline graph</td><td>JSON fixture (CC0)</td><td>Same symbol catalog without a running database</td></tr>
   <tr><td>MCP transport</td><td>FastMCP + official MCP SDK (stdio)</td><td>JSON-RPC over stdin/stdout; client manages the process</td></tr>
   <tr><td>Java parsing</td><td>Tree-sitter (tree-sitter-java)</td><td>100%-coverage AST parser; detects syntax errors without a JVM</td></tr>
-  <tr><td>Java compilation</td><td>Eclipse ECJ 3.21</td><td>Compilation gate against synthetic framework stubs</td></tr>
+  <tr><td>Java compilation</td><td>JDK compiler or Eclipse ECJ fallback</td><td>Java 17 compilation gate against synthetic stubs</td></tr>
   <tr><td>LLM intent parser</td><td>OpenAI gpt-4o-mini (opt-in)</td><td>Normalises free-form NL to 5 structured fields</td></tr>
   <tr><td>LLM reviewer</td><td>OpenAI gpt-4o-mini (opt-in)</td><td>6-item post-generation checklist</td></tr>
   <tr><td>Packaging</td><td>pyproject.toml / setuptools</td><td>Package config, entry points, dev deps, ruff/pytest settings</td></tr>
@@ -267,10 +271,10 @@ gradeableLists = [<span class="st">"DCTests"</span>, <span class="st">"ACTests"<
   <tr><td><strong>Java 8</strong></td><td>2014</td><td>Lambdas, streams, Optional — still the most-deployed version globally. Many ATE frameworks target Java 8.</td></tr>
   <tr><td>Java 11 LTS</td><td>2018</td><td>First long-term support release post-8. Removed deprecated APIs. </td></tr>
   <tr><td>Java 17 LTS</td><td>2021</td><td>Records, sealed classes, pattern matching. Spring Boot 3 requires it.</td></tr>
-  <tr><td><strong>Java 21 LTS</strong></td><td>2023</td><td>Virtual threads (Project Loom), current recommended LTS. This project targets Java 21 for the ECJ compile gate.</td></tr>
+  <tr><td><strong>Java 21 LTS</strong></td><td>2023</td><td>Virtual threads (Project Loom). The local compiler may be JDK 21 while generated sources target Java 17.</td></tr>
 </table>
 <p><strong>LTS</strong> = Long-Term Support — vendor provides security patches for 5+ years. Production systems always pin to an LTS release.</p>
-<p><strong>Compilers</strong>: <code>javac</code> (standard JDK compiler), <code>ECJ</code> (Eclipse compiler — incremental, strict, used here).</p>
+<p><strong>Compilers</strong>: <code>javac</code> is preferred; checksum-recorded <code>ECJ</code> remains an offline fallback and historical evidence compiler.</p>
 
 <h3>C++ version history (key milestones)</h3>
 <table>
@@ -620,7 +624,7 @@ Output:  { name:"ConfigLoader",
     <span class="kw">return</span> CATALOG.search(query, version, limit)
     <span class="cm"># FastMCP auto-exposes: { "name": "search_graph", "inputSchema": {...} }</span></pre>
 
-<h3>The 6 tools — what each does</h3>
+<h3>The 7 tools — what each does</h3>
 <table>
   <tr><th>Tool</th><th>Type</th><th>What it does</th></tr>
   <tr><td><code>get_fixture_metadata</code></td><td>Read</td><td>Returns fixture identity, version, provenance, license, backend, symbol count. No secrets.</td></tr>
@@ -628,6 +632,7 @@ Output:  { name:"ConfigLoader",
   <tr><td><code>generate_java_test</code></td><td>Generate</td><td>Accepts the 5 typed fields directly. No LLM. Deterministic.</td></tr>
   <tr><td><code>generate_java_test_from_intent</code></td><td>Generate</td><td>Accepts one of 3 fixed NL sentence forms (bounded grammar). No LLM.</td></tr>
   <tr><td><code>generate_java_test_nlp</code></td><td>Multi-agent</td><td>Accepts free-form text. LLM parses → generator runs → LLM reviews. Requires <code>OPENAI_API_KEY</code>.</td></tr>
+  <tr><td><code>generate_public_smt8_bundle</code></td><td>Generate</td><td>Converts public TOML into validated TestMethod, TestCase, and DataHandler Java artifacts.</td></tr>
   <tr><td><code>validate_java_source</code></td><td>Validate</td><td>Checks existing Java source up to 20,000 chars. Never writes or executes code.</td></tr>
 </table>
 
@@ -645,9 +650,10 @@ Output:  { name:"ConfigLoader",
 <pre>MCP client (VS Code / Claude Desktop / custom agent)
 │   JSON-RPC over stdin/stdout
 ▼
-src/graph_mcp/server.py         ← FastMCP, 6 @mcp.tool() functions
+src/graph_mcp/server.py         ← FastMCP, 7 @mcp.tool() functions
 │
 ├── workflow.py                 ← GenerationIntent, GenerationWorkflow, JavaValidator
+├── smt8_public.py              ← Public TOML bundle workflow and validator
 ├── graph_store.py              ← Neo4jCatalog (parameterized Cypher)
 ├── llm_intent_parser.py        ← Agent 1 — LLMIntentParser (OpenAI, opt-in)
 └── review_agent.py             ← Agent 2 — ReviewAgent (OpenAI, opt-in)
@@ -736,8 +742,8 @@ syntax_valid = <span class="kw">not</span> root.has_error  <span class="cm"># an
 </ol>
 
 <h3>Gate 3 — Grounding (anti-hallucination)</h3>
-<p>Every import in the generated source must correspond to a symbol the graph returned:</p>
-<pre>imported_symbols = { all "import synthetic.framework.*" statements in source }
+<p>Every non-allowlisted import in the generated source must correspond to a symbol the graph returned:</p>
+<pre>imported_symbols = { all imports except explicit JDK allowlist entries }
 cited_symbols    = { qualifiedName of each of the 7 graph-retrieved symbols }
 
 groundedness = |imported_symbols ∩ cited_symbols| / |imported_symbols|
@@ -837,7 +843,7 @@ flowchart TD
     subgraph SERVE["GENERATION — per request"]
       direction TB
       NL["request + version v1.0.0\n5 intent fields"]:::src
-      MCPS["FastMCP server\n6 tools (stdio)"]:::mcp
+      MCPS["FastMCP server\n7 tools (stdio)"]:::mcp
       A1["Agent 1: LLMIntentParser\n5 fields from free-form NL"]:::ag
       GI["GenerationIntent.from_mapping\nallowlist-validate 5 fields"]:::ag
       LK["get() x 7 REQUIRED_SYMBOLS\nparameterized Cypher"]:::db
@@ -965,7 +971,7 @@ pip install --no-deps -e .      <span class="cm"># editable install — edit .py
 
 <h3>2 — Offline smoke test (no database, no API key)</h3>
 <pre>python scripts/container_smoke.py python -m graph_mcp.server
-<span class="cm"># Expected: {"status": "passed", "tool_count": 6, "groundedness": 1.0}</span></pre>
+<span class="cm"># Expected: {"status": "passed", "tool_count": 7, "groundedness": 1.0}</span></pre>
 
 <h3>3 — Reproduce the benchmark</h3>
 <pre>python scripts/build_evaluation_fixture.py   <span class="cm"># build fixtures/evaluation_cases.json</span>
@@ -982,7 +988,7 @@ GRAPH_BACKEND=neo4j python scripts/benchmark_mcp.py   <span class="cm"># 120-cal
 
 <h3>5 — Java compilation gate</h3>
 <pre>python scripts/compile_generated.py --require-compiler
-<span class="cm"># Requires JDK 21; writes evidence/java_compile.json; expects 8/8 class files</span></pre>
+<span class="cm"># Requires JDK 17 or newer; current source set compiles 11 class files</span></pre>
 
 <h3>6 — Full test suite</h3>
 <pre>pytest --cov=src --cov-report=term-missing --cov-fail-under=75

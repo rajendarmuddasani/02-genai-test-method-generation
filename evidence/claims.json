@@ -73,14 +73,14 @@
     },
     {
       "id": "live-neo4j-version",
-      "claim": "The synthetic graph was materialized and queried on Neo4j Community 5.26.29.",
-      "value": "Neo4j/5.26.29",
+      "claim": "The synthetic graph was materialized and queried on Neo4j 2026.07.1.",
+      "value": "Neo4j/2026.07.1",
       "unit": "server agent",
       "evidence_class": "measured",
       "artifact": "evidence/neo4j_integration.json",
       "json_pointer": "/server_agent",
       "public_allowed": true,
-      "allowed_wording": "Live local integration passed on Neo4j Community 5.26.29 with 8 symbols and 12 methods."
+      "allowed_wording": "Live local integration passed on Neo4j 2026.07.1 with 8 symbols and 12 methods."
     },
     {
       "id": "live-neo4j-symbols",

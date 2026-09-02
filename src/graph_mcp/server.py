@@ -10,6 +10,7 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 
 from .graph_store import Neo4jCatalog
+from .smt8_public import PublicSmt8Workflow
 from .workflow import (
     REQUIRED_SYMBOLS,
     GenerationIntent,
@@ -44,6 +45,8 @@ elif GRAPH_BACKEND == "neo4j":
 else:
     raise RuntimeError("GRAPH_BACKEND must be either 'fixture' or 'neo4j'")
 WORKFLOW = GenerationWorkflow(CATALOG)
+PUBLIC_SMT8_CATALOG = GraphCatalog.from_path(ROOT / "fixtures" / "public_smt8_graph.json")
+PUBLIC_SMT8_WORKFLOW = PublicSmt8Workflow(PUBLIC_SMT8_CATALOG)
 
 mcp = FastMCP(
     name="synthetic-java-test-generator",
@@ -110,6 +113,20 @@ def generate_java_test(
 def generate_java_test_from_intent(request: str) -> dict[str, Any]:
     """Parse a bounded natural-language request, generate Java, and enforce all gates."""
     return WORKFLOW.run_text(request)
+
+
+@mcp.tool()
+def generate_public_smt8_bundle(toml_spec: str) -> dict[str, Any]:
+    """Generate a validated public synthetic TestMethod/TestCase/DataHandler bundle."""
+    if not isinstance(toml_spec, str) or len(toml_spec) > 32_768 or "\x00" in toml_spec:
+        return {
+            "status": "rejected",
+            "error": {
+                "code": "invalid_spec_size",
+                "message": "TOML must be non-binary and no larger than 32 KiB",
+            },
+        }
+    return PUBLIC_SMT8_WORKFLOW.run_toml(toml_spec)
 
 
 @mcp.tool()

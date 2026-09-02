@@ -16,7 +16,8 @@ IDENTIFIER = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,63}$")
 CLASS_NAME = re.compile(r"^[A-Z][A-Za-z0-9]{0,63}$")
 PACKAGE_NAME = re.compile(r"^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*){1,5}$")
 CONFIG_PATH = re.compile(r"^[A-Za-z0-9_./-]{1,160}\.toml$")
-IMPORT_PATTERN = re.compile(r"^import\s+(synthetic\.framework\.[A-Za-z0-9_.]+);$", re.MULTILINE)
+IMPORT_PATTERN = re.compile(r"^import\s+([A-Za-z_][A-Za-z0-9_.]*);$", re.MULTILINE)
+ALLOWED_JDK_IMPORTS = frozenset({"java.util.List"})
 
 REQUIRED_SYMBOLS = (
     "BaseTestMethod",
@@ -283,10 +284,11 @@ class JavaValidator:
         issues.extend(f"forbidden_source:{name}" for name in security_findings)
 
         imported_symbols = set(IMPORT_PATTERN.findall(source))
+        framework_imports = imported_symbols - ALLOWED_JDK_IMPORTS
         cited_symbols = {citation.qualified_name for citation in citations}
-        grounded = imported_symbols & cited_symbols
-        ungrounded = imported_symbols - cited_symbols
-        groundedness = len(grounded) / len(imported_symbols) if imported_symbols else 0.0
+        grounded = framework_imports & cited_symbols
+        ungrounded = framework_imports - cited_symbols
+        groundedness = len(grounded) / len(framework_imports) if framework_imports else 0.0
         if ungrounded:
             issues.append("ungrounded_import")
         if groundedness < 1.0:

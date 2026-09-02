@@ -7,7 +7,8 @@
 [![MCP](https://img.shields.io/badge/MCP-stdio-7b4ea0)](src/graph_mcp/server.py)
 [![Neo4j](https://img.shields.io/badge/Neo4j-5.26-008CC1)](evidence/neo4j_integration.json)
 
-**Graph-grounded MCP server that converts natural-language requests into validated, compilable Java test methods — no hallucinated imports, no ungrounded symbols, no silent failures.**
+**Graph-grounded MCP server that converts bounded requests and public TOML
+specifications into validated, compilable Java test artifacts.**
 
 A natural-language or structured request enters an official Model Context Protocol (MCP) stdio server. A versioned graph catalog (Neo4j or JSON fixture) supplies the only symbols the generator may cite. A multi-layer validator checks syntax, framework contract, grounding, and forbidden-API rules before any source is returned. Two optional LLM agents — an intent normaliser and a post-generation reviewer — extend the pipeline to free-form input without compromising the deterministic safety envelope.
 
@@ -16,47 +17,20 @@ A natural-language or structured request enters an official Model Context Protoc
 ## Architecture
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#1e3a5f", "primaryTextColor": "#ffffff", "primaryBorderColor": "#0d2137", "lineColor": "#4a9eca", "secondaryColor": "#2d6a4f", "tertiaryColor": "#7b2d8b"}}}%%
 flowchart TD
-    classDef input    fill:#7b2d8b,stroke:#4a1a54,color:#fff,font-size:13px
-    classDef mcp      fill:#e07b00,stroke:#9a5700,color:#fff,font-size:13px
-    classDef agent    fill:#1a6b8a,stroke:#0d3f52,color:#fff,font-size:13px
-    classDef core     fill:#2d6a4f,stroke:#1b4332,color:#fff,font-size:13px
-    classDef neo4j    fill:#1e3a5f,stroke:#0d1f3c,color:#fff,font-size:13px
-    classDef validate fill:#4a6741,stroke:#2d4026,color:#fff,font-size:13px
-    classDef ok       fill:#155724,stroke:#0a3015,color:#fff,font-size:13px
-    classDef reject   fill:#721c24,stroke:#3d0a0e,color:#fff,font-size:13px
-
-    NL["&#127758; Free-form NL\n(generate_java_test_nlp)"]:::input
-    SF["&#128196; Structured fields\n(generate_java_test)"]:::input
-    TX["&#128172; Intent text\n(generate_java_test_from_intent)"]:::input
-
-    MCP["&#128268; FastMCP stdio Server\n7 tools · zero raw Cypher"]:::mcp
-
-    A1["&#129302; LLMIntentParser\nAgent 1 · gpt-4o-mini\nfield extraction"]:::agent
-    INT["&#9989; GenerationIntent\nclass · package · module\nconfig · version"]:::core
-    GDB["&#128202; Graph Catalog\nNeo4j 5.26 / JSON fixture\n8 symbols · 12 methods"]:::neo4j
-    GEN["&#9881;&#65039; Template Generator\ndeterministic render"]:::core
-    VAL["&#128737;&#65039; JavaValidator\nTree-sitter AST\ncontract · grounding\nsource-safety"]:::validate
-    A2["&#129302; ReviewAgent\nAgent 2 · gpt-4o-mini\n6-item checklist"]:::agent
-
-    OK["&#9989; Accepted Java\nsource + citations\n+ review verdict"]:::ok
-    REJ["&#10060; Typed Rejection\nerror code + message\nno source returned"]:::reject
-
-    NL --> MCP
-    SF --> MCP
-    TX --> MCP
-    MCP -->|"NLP path"| A1
-    MCP -->|"direct path"| INT
-    A1 -->|"extracted fields"| INT
-    INT -->|"invalid"| REJ
-    INT -->|"valid"| GDB
-    GDB -->|"cited symbols"| GEN
-    GEN --> VAL
-    VAL -->|"any gate fails"| REJ
-    VAL -->|"all gates pass"| A2
-    A2 -->|"issues found"| REJ
-    A2 -->|"approved"| OK
+  NL[Bounded or free-form request] --> MCP[FastMCP stdio server]
+  FIELDS[Structured fields] --> MCP
+  TOML[Public TOML specification] --> MCP
+  MCP --> INTENT[Validated generation intent]
+  MCP --> SPEC[Validated public test specification]
+  INTENT --> GRAPH[Framework catalog]
+  GRAPH --> JAVA[Deterministic Java generator]
+  SPEC --> SDK[Public SDK catalog]
+  SDK --> BUNDLE[TestMethod, TestCase, and DataHandler generator]
+  JAVA --> VALIDATE[Syntax, contract, grounding, and safety gates]
+  BUNDLE --> VALIDATE
+  VALIDATE -->|Pass| ACCEPT[Accepted Java artifacts]
+  VALIDATE -->|Fail| REJECT[Typed rejection]
 ```
 
 ---
@@ -64,27 +38,23 @@ flowchart TD
 ## Multi-Agent Pipeline
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"actorBkg": "#1e3a5f", "actorTextColor": "#ffffff", "actorBorderColor": "#4a9eca", "activationBkgColor": "#2d6a4f", "activationBorderColor": "#155724", "noteBkgColor": "#fff8e1", "noteTextColor": "#333", "signalColor": "#4a9eca", "signalTextColor": "#1e3a5f"}}}%%
 sequenceDiagram
     autonumber
     actor User
     participant MCP as FastMCP Server
-    participant A1  as LLMIntentParser<br/>(Agent 1)
-    participant GDB as Graph Catalog<br/>(Neo4j / Fixture)
-    participant GEN as Generator +<br/>JavaValidator
-    participant A2  as ReviewAgent<br/>(Agent 2)
+    participant A1 as LLMIntentParser
+    participant GDB as Graph Catalog
+    participant GEN as Generator and Validator
+    participant A2 as ReviewAgent
 
     User->>MCP: generate_java_test_nlp(free-form NL)
     MCP->>A1: extract intent fields
-    Note over A1: gpt-4o-mini · temp=0<br/>strict JSON schema
     A1-->>MCP: {class, package, module, config, version}
     MCP->>GDB: get versioned symbols
     GDB-->>MCP: 7 cited GraphSymbol objects
     MCP->>GEN: render Java + validate
-    Note over GEN: Tree-sitter AST<br/>contract · grounding · safety
     GEN-->>MCP: validated Java source
     MCP->>A2: review(source, class, package)
-    Note over A2: gpt-4o-mini · temp=0<br/>6-item checklist
     A2-->>MCP: {approved, checklist, issues}
     MCP-->>User: {status, source, citations, review}
 ```
@@ -98,51 +68,17 @@ may import **only** symbols the graph returned — the grounding gate makes a ha
 import structurally impossible.
 
 ```mermaid
-%%{init:{"theme":"base","themeVariables":{"fontSize":"13px"}}}%%
-flowchart TD
-    classDef s fill:#7b2d8b,color:#fff,stroke:#4a1a54
-    classDef i fill:#e07b00,color:#fff,stroke:#9a5700
-    classDef k fill:#1e3a5f,color:#fff,stroke:#0d1f3c
-    classDef mcp fill:#1a6b8a,color:#fff,stroke:#0d3f52
-    classDef ag fill:#2d6a4f,color:#fff,stroke:#1b4332
-    classDef v fill:#4a6741,color:#fff,stroke:#2d4026
-    classDef ok fill:#155724,color:#fff,stroke:#0a3015
-    classDef no fill:#721c24,color:#fff,stroke:#3d0a0e
-
-    subgraph INGEST["INGESTION (build once)"]
-      direction LR
-      SRC["Java + Javadoc<br/>build.xml + JARs + docs"]:::s
-      TS["Tree-sitter AST<br/>extract classes/methods/fields"]:::i
-      REC["symbol records<br/>+ SHA-256"]:::i
-      UP["UPSERT_FIXTURE_QUERY<br/>MERGE Fixture/Symbol/Method"]:::i
-      SRC-->TS-->REC-->UP
-    end
-    KG[("Neo4j / fixture.json<br/>Fixture-CONTAINS->Symbol-DEFINES->Method<br/>version-scoped")]:::k
-    UP-->KG
-
-    subgraph SERVE["GENERATION (per request)"]
-      direction TB
-      NL["request + version v1.0.0"]:::s
-      MCPS["FastMCP server · 6 tools (stdio)"]:::mcp
-      A1["Agent 1 · LLMIntentParser<br/>-> 5 fields"]:::ag
-      GI["GenerationIntent.from_mapping<br/>allowlist-validate"]:::ag
-      LK["get() x 7 REQUIRED_SYMBOLS<br/>(parameterized Cypher)"]:::k
-      RN["render Java template"]:::ag
-      JV["JavaValidator<br/>syntax + contract + grounding + safety"]:::v
-      A2["Agent 2 · ReviewAgent<br/>6-item checklist"]:::ag
-      OK["Accepted .java + citations"]:::ok
-      NO["typed WorkflowRejection"]:::no
-
-      NL-->MCPS-->A1-->GI
-      GI -->|invalid| NO
-      GI -->|valid| LK-->RN-->JV
-      JV -->|gate fails| NO
-      JV -->|all pass| A2
-      A2 -->|issues| NO
-      A2 -->|approved| OK
-    end
-    KG -->|supplies symbols| LK
-    OK -.->|imports subset of cited| KG
+flowchart LR
+    SOURCE[Versioned synthetic metadata] --> FIXTURE[JSON fixture]
+    FIXTURE --> NEO4J[Optional Neo4j materialization]
+    FIXTURE --> SERVER[FastMCP server with seven tools]
+    NEO4J --> SERVER
+    PUBLIC[Public SDK fixture] --> SERVER
+    SERVER --> CORE[Original workflow generation]
+    SERVER --> SMT[Public TOML bundle generation]
+    CORE --> GATES[Validation gates]
+    SMT --> GATES
+    GATES --> RESULT[Java artifacts or typed rejection]
 ```
 
 ### Pipeline reference card
@@ -150,7 +86,7 @@ flowchart TD
 | Group | Count | Members |
 |---|:---:|---|
 | **Intent fields** | **5** | `class_name` · `package_name` · `module_name` · `config_path` · `version` |
-| **MCP tools** | **6** | `get_fixture_metadata` · `search_graph` · `generate_java_test` · `generate_java_test_from_intent` · `generate_java_test_nlp` · `validate_java_source` |
+| **MCP tools** | **7** | Metadata, search, three original generation tools, public bundle generation, and source validation |
 | **Required symbols** | **7** | `BaseTestMethod` · `ConfigBlock` · `ConfigLoader` · `LevelChangeAction` · `TestCaseBase` · `TestList` · `TestListManager` |
 | **Review checklist** | **6** | `extends_base_class` · `has_javadoc` · `uses_config_loader` · `defines_test_sequences` · `no_hardcoded_strings` · `correct_package` |
 
@@ -185,16 +121,6 @@ Results are from the accepted `strict_graph_v2` policy on the held-out confirmat
 
 Four generation policies were evaluated. The selection objective was declared before opening the confirmation split: maximise validation task success among candidates passing **all** safety gates. Confirmation was opened exactly once for the selected candidate.
 
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"quadrant1Fill": "#155724", "quadrant2Fill": "#856404", "quadrant3Fill": "#721c24", "quadrant4Fill": "#856404"}}}%%
-xychart-beta
-    title "Validation: task success vs safe-rejection recall (%)"
-    x-axis ["no_graph_v0", "lenient_repair_v1", "strict_graph_v2 ✓", "wide_context_v3"]
-    y-axis "Task success (%)" 0 --> 105
-    bar  [21.9, 75.0, 100.0, 96.9]
-    line [87.5,  0.0, 100.0, 87.5]
-```
-
 | Candidate | Task success | Gen valid | Safe reject | Citation prec | Decision |
 |---|:---:|:---:|:---:|:---:|---|
 | `no_graph_v0` | 21.9% | 0% | 87.5% | 0% | Rejected — no grounding |
@@ -212,10 +138,37 @@ xychart-beta
 | `search_graph` | Read | Parameterised name/method search; max 20 results |
 | `generate_java_test` | Generate | Typed fields → graph lookup → Java → all validation gates |
 | `generate_java_test_from_intent` | Generate | Bounded 3-form grammar → same strict policy |
+| `generate_public_smt8_bundle` | Generate | TOML → validated TestMethod, TestCase, and DataHandler Java bundle |
 | `validate_java_source` | Validate | Checks up to 20 000 chars; never writes or executes source |
 | `generate_java_test_nlp` | **Multi-agent** | LLM intent parser → generator → LLM reviewer; requires `OPENAI_API_KEY` |
 
 The Neo4j adapter uses fixed parameterised Cypher, rejects credentials in URIs, and refuses fixture identity collisions.
+
+### Public synthetic SMT8-style bundle
+
+`generate_public_smt8_bundle` accepts an original, product-neutral TOML schema. It supports
+`voltage`, `leakage`, and `functional` method families:
+
+```toml
+[test]
+name = "CoreVoltage"
+package = "publicdemo.tests"
+method = "voltage"
+pin = "VCORE"
+low_limit = 0.75
+high_limit = 0.85
+force_value = 0.8
+samples = 16
+```
+
+The tool returns three Java sources named `*TestMethod.java`, `*TestCase.java`, and
+`*DataHandler.java`. Before release, every source must pass tree-sitter syntax parsing,
+artifact-contract checks, forbidden-API scanning, and 100% import grounding against
+`fixtures/public_smt8_graph.json`. See
+[`examples/public_smt8/voltage_test.toml`](examples/public_smt8/voltage_test.toml).
+
+This profile is **SMT8-style public synthetic output**. It is not compatible with, derived
+from, or represented as any proprietary test framework.
 
 ---
 
@@ -298,7 +251,7 @@ python scripts/benchmark_mcp.py  # writes evidence/mcp_benchmark.json
 ### Java compilation
 
 ```bash
-# Requires JDK 21 on PATH
+# Requires JDK 17 or newer on PATH
 python scripts/compile_generated.py --require-compiler
 # Writes evidence/java_compile.json
 ```
@@ -311,7 +264,9 @@ python scripts/compile_generated.py --require-compiler
 - **Strict field allowlists** — class names, package names, module names, versions, and config paths are checked against compiled regex patterns before any graph lookup.
 - **Source safety scanner** — generated Java is rejected if it references `Runtime.getRuntime`, `ProcessBuilder`, `System.exit`, `java.io`, `java.nio.file`, or `java.net`.
 - **Path traversal prevention** — absolute paths and `..` segments are rejected in config path fields.
-- **Grounding enforcement** — every import in generated source must correspond to a symbol retrieved from the graph for that exact version.
+- **Grounding enforcement** — framework imports must correspond to graph-retrieved
+  symbols; the original workflow additionally permits only its explicit JDK import
+  allowlist.
 - **LLM output re-validated** — fields extracted by the LLM intent parser pass through the same `GenerationIntent.from_mapping()` validation as direct API calls.
 - **Neo4j credentials** — loaded only from environment variables; never logged or returned in evidence artifacts.
 - **XML preflight** — `defusedxml` prevents entity-expansion attacks in project-structure scanning.
@@ -323,9 +278,10 @@ See [SECURITY.md](SECURITY.md) for the full threat boundary.
 
 ## Repository Map
 
-```
+```text
 src/graph_mcp/
   workflow.py            intent parsing · graph lookup · Java generation · validation
+  smt8_public.py         public TOML schema · three-artifact generation · validation
   graph_store.py         Neo4j catalog adapter (parameterised Cypher)
   llm_intent_parser.py   Agent 1 — LLM free-form NL → GenerationIntent
   review_agent.py        Agent 2 — LLM post-generation checklist reviewer
@@ -334,8 +290,9 @@ src/graph_mcp/
 
 fixtures/
   synthetic_graph.json   CC0 versioned framework symbol catalog (SHA-256 bound)
+  public_smt8_graph.json CC0 public synthetic SDK symbol catalog
   evaluation_cases.json  96 CC0 natural-language intents (32/32/32 split)
-  java_framework/        7 independently generated Java stub classes
+  java_framework/        independently generated Java compilation fixtures
 
 evidence/
   claims.json            machine-readable claims ledger (14 public claims)
@@ -352,11 +309,12 @@ scripts/
   validate_evidence.py          verify claims ledger and privacy rules
   benchmark_mcp.py              official MCP stdio latency benchmark
   verify_neo4j.py               live graph integration check
-  compile_generated.py          ECJ compile gate
+  compile_generated.py          Java compilation gate
   seed_graph.py                 materialise fixture into Neo4j
 
 tests/
   test_generation_loop.py       generation + validation unit tests
+  test_smt8_public.py            TOML, bundle validation, and optional javac compile tests
   test_graph_store.py           Neo4j adapter unit tests
   test_mcp_protocol.py          official MCP protocol conformance
   test_evaluation.py            evaluation harness tests
@@ -382,6 +340,7 @@ The following are **not** claimed by this repository:
 
 - Free-form intent parsing quality independent of model version — the LLM pipeline is opt-in and its results are not captured in the frozen evaluation artifacts.
 - Compatibility with any proprietary or confidential Java test framework.
+- Generation of vendor-specific test-program assets, APIs, names, or product data.
 - Production latency SLO — all measurements are single-process local sequential benchmarks.
 - Concurrent, distributed, or high-availability operation.
 - Automatic execution of generated Java against hardware or a test instrument.

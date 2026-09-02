@@ -5,8 +5,9 @@
 | Asset | Count | Provenance | License |
 |---|---:|---|---|
 | Framework graph | 8 symbols, 12 methods | Independently generated | CC0-1.0 |
+| Public SDK graph | 3 symbols, 5 methods | Independently generated | CC0-1.0 |
 | Intent benchmark | 96 requests | Independently generated | CC0-1.0 |
-| Java compile stubs | 7 classes | Independently generated | CC0-1.0 |
+| Java compile stubs | 10 classes | Independently generated | CC0-1.0 |
 
 No employer, customer, product, tester, silicon, test-program, log, or source-code data is included.
 

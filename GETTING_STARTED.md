@@ -6,7 +6,7 @@ This guide runs the accepted bounded intent-to-graph-to-Java workflow. The offli
 
 - Python 3.10 or 3.12
 - Docker with Linux containers for the Compose and image gates, or a local Neo4j 5.26 instance
-- JDK 21 for the `javac` compile gate
+- JDK 17 or newer for the `javac` compile gate
 
 ## Install
 
@@ -43,7 +43,7 @@ Expected result:
 ```json
 {
   "status": "passed",
-  "tool_count": 5,
+  "tool_count": 7,
   "groundedness": 1.0
 }
 ```
@@ -74,7 +74,8 @@ Use an absolute path to the virtual-environment Python executable and set the re
 }
 ```
 
-The client can call `get_fixture_metadata`, `search_graph`, `generate_java_test`, `generate_java_test_from_intent`, and `validate_java_source`.
+The client can call all seven tools listed in the README, including the public TOML
+bundle generator and the optional multi-agent NLP path.
 
 ## Try a Supported Intent
 
@@ -143,13 +144,14 @@ The evaluator selects on validation only and evaluates confirmation only for `st
 
 ## Compile Accepted Java
 
-With JDK 21 on `PATH`:
+With JDK 17 or newer on `PATH`:
 
 ```bash
 python scripts/compile_generated.py --require-compiler
 ```
 
-The harness compiles one accepted generated class plus seven CC0 synthetic framework stubs in a temporary directory and records no source outside the repository.
+The harness compiles one accepted generated class plus ten CC0 synthetic framework
+and public SDK stubs in a temporary directory. Generated source is not retained.
 
 ## Test and Security Gates
 

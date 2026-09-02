@@ -106,3 +106,31 @@ def test_validator_rejects_process_execution_in_generated_source():
     assert report.valid is False
     assert report.security_valid is False
     assert "forbidden_source:process_execution" in report.issues
+
+
+def test_validator_rejects_any_import_not_cited_by_the_graph():
+    workflow = _workflow()
+    intent = GenerationIntent.from_mapping(_intent())
+    citations = tuple(
+        workflow.catalog.get(name, intent.version)
+        for name in (
+            "BaseTestMethod",
+            "ConfigBlock",
+            "ConfigLoader",
+            "LevelChangeAction",
+            "TestCaseBase",
+            "TestList",
+            "TestListManager",
+        )
+    )
+    source = workflow._render(intent, citations).replace(
+        "import synthetic.framework",
+        "import java.time.Instant;\n\nimport synthetic.framework",
+        1,
+    )
+
+    report = JavaValidator().validate(source, intent, citations)
+
+    assert report.valid is False
+    assert report.ungrounded_symbols == ("java.time.Instant",)
+    assert "ungrounded_import" in report.issues
